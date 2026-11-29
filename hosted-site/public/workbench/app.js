@@ -404,7 +404,7 @@
       return value.replace(/^[•●·▪◆\s-]+/,"").trim();
     };
     const add=(field,value,sourceIndexes,review="source")=>{
-      value=String(value||"").replace(/\s+/g," ").trim();
+      value=field==="about"?String(value||"").replace(/[ \t]+/g," ").trim():String(value||"").replace(/\s+/g," ").trim();
       const key=field+"|"+value.replace(/\s/g,"");
       if(value&&!seen.has(key)){seen.add(key);const refs=Array.isArray(sourceIndexes)?[...new Set(sourceIndexes)]:[sourceIndexes];found.push({field,value,source:refs[0],sources:refs,review});}
     };
@@ -463,7 +463,9 @@
         const sentences=combined.split(/(?<=[。！？])/).map(value=>value.trim()).filter(Boolean);
         if(sentences.length>=4){const paragraphs=[];for(let i=0;i<sentences.length;i+=2)paragraphs.push(sentences.slice(i,i+2).join(""));combined=paragraphs.join("\n\n");}
       }
-      if(["case","client","achievement"].includes(entry.field)&&combined.length>2100){
+      if(["experience","education"].includes(entry.field)){
+        for(const value of values)add(entry.field,value,entry.sources,entry.review);
+      }else if(["case","client","achievement"].includes(entry.field)&&combined.length>2100){
         let chunk=prefix;let refs=[];
         for(const value of values){const part=(chunk===prefix?"":"；")+value;if(chunk.length+part.length>2100&&chunk!==prefix){add(entry.field,chunk,refs,entry.review);chunk=prefix;refs=[];}chunk+=part;refs.push(...entry.sources);}
         if(chunk!==prefix)add(entry.field,chunk,refs,entry.review);
