@@ -25,7 +25,7 @@
 配置包在 [`integrations/deepseek-harness/`](integrations/deepseek-harness/)：
 
 - `SKILL.md`：简历读取、字段整理、来源保留、披露提醒和律师确认流程。
-- `agent.cordis.yml`：MCP client 配置，已指向当前工作台 `/mcp`。
+- `agent.cordis.yml`：MCP client 配置，已指向当前工作台的公开 Harness 接口 `/api/harness/mcp`。
 - `README.md`：详细安装说明。
 
 简要步骤：
@@ -65,9 +65,11 @@ Harness 配置入口会随版本变化；请以对应 Harness 版本对 preset �
 ```sh
 git clone https://github.com/yunziyo/Dacheng-Lawyer-Profile-Studio.git
 cd Dacheng-Lawyer-Profile-Studio
-python3 -m pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 cp .env.example .env
-python3 server.py
+python server.py
 ```
 
 默认打开 <http://127.0.0.1:8788>。若需要使用本地服务对外发布律师网页，应将 `DACHENG_PUBLIC_BASE` 设置为可公开访问的 HTTPS origin；本地开发留空时会使用当前访问地址。服务器数据目录可通过 `DACHENG_DATA` 指定。

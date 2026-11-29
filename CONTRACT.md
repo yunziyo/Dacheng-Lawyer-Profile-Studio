@@ -18,7 +18,7 @@
 | `GET /api/config` | 无 | 返回网站版式规则、`aiPlatforms:["deepseek-harness"]` 和 `handoffMinutes:15` |
 | `POST /api/handoff/create` | `{"platform":"deepseek-harness"}` | 生成 10 位短码，仅在 D1 保存 SHA-256、平台、状态和过期时间；有效 15 分钟 |
 | `POST /api/handoff/status` | `{"code":"XXXXX-XXXXX"}` | 等待时返回 `waiting`；候选已准备时用条件删除原子地返回 `ready` 数据，仅一次可读；过期码返回 410 |
-| `POST /mcp` | Streamable HTTP MCP JSON-RPC | 提供 `initialize`、`ping`、`tools/list` 和 `tools/call`；当前只有 `submit_confirmed_profile` |
+| `POST /api/harness/mcp` | Streamable HTTP MCP JSON-RPC，供 DeepSeek Harness 使用 | 提供 `initialize`、`ping`、`tools/list` 和 `tools/call`；当前只有 `submit_confirmed_profile` |
 | `POST /api/site/publish` | `{theme,portrait,items:[{field,value,disclosure}]}` | 保存律师主动发布的内容，生成公开 slug 和一次显示的管理令牌 |
 | `GET /api/site/manage` | `Authorization: Bearer <token>` | 读取该管理令牌对应的网站内容 |
 | `POST /api/site/update` | Bearer 管理令牌 + 发布内容 | 更新同一个公开网址并恢复 active 状态 |
@@ -31,7 +31,7 @@ MCP 上限为 256 KB，创建码/轮询接口为 16 KB。这些是结构化 JSON
 
 ## 本地 Python 后端
 
-`server.py` 提供相同 `/api/config`、`/api/handoff/create`、`/api/handoff/status`、`/mcp` 接口；短期传输数据保存在 SQLite，服务首次启动自动建表。简历读取在本地完成，不上传给服务器；设备内存、PDF/OCR 环境为实际运行边界。
+`server.py` 提供相同 `/api/config`、`/api/handoff/create`、`/api/handoff/status`、`/api/harness/mcp` 接口；短期传输数据保存在 SQLite，服务首次启动自动建表。简历读取在本地完成，不上传给服务器；设备内存、PDF/OCR 环境为实际运行边界。
 
 ## 数据流约束
 

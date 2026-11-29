@@ -1,9 +1,7 @@
 """Read résumé files in memory and preserve the text behind every suggestion."""
-import importlib.util
 import re
 import shutil
 import subprocess
-import sys
 import zipfile
 from io import BytesIO
 from pathlib import Path
@@ -11,11 +9,7 @@ from pathlib import Path
 import fitz
 
 HERE = Path(__file__).resolve().parent
-legacy_file = HERE.parent / "简历转个人网站工作台" / "extractor.py"
-spec = importlib.util.spec_from_file_location("resume_rules", legacy_file)
-rules = importlib.util.module_from_spec(spec)
-sys.modules[spec.name] = rules
-spec.loader.exec_module(rules)
+import extractor as rules
 
 LABEL_FIELDS = {"姓名": "name", "职务": "title", "电话": "phone", "邮箱": "email",
                 "微信": "wechat", "简介": "about", "业务": "practice", "经历": "experience",

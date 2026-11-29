@@ -30,9 +30,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// node_modules/regenerator-runtime/runtime.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/regenerator-runtime/runtime.js
 var require_runtime = __commonJS({
-  "node_modules/regenerator-runtime/runtime.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/regenerator-runtime/runtime.js"(exports, module) {
     var runtime = (function(exports2) {
       "use strict";
       var Op = Object.prototype;
@@ -547,17 +547,17 @@ var require_runtime = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/utils/getId.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/utils/getId.js
 var require_getId = __commonJS({
-  "node_modules/tesseract.js/src/utils/getId.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/utils/getId.js"(exports, module) {
     "use strict";
     module.exports = (prefix, cnt) => `${prefix}-${cnt}-${Math.random().toString(16).slice(3, 8)}`;
   }
 });
 
-// node_modules/tesseract.js/src/createJob.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/createJob.js
 var require_createJob = __commonJS({
-  "node_modules/tesseract.js/src/createJob.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/createJob.js"(exports, module) {
     "use strict";
     var getId = require_getId();
     var jobCounter = 0;
@@ -580,9 +580,9 @@ var require_createJob = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/utils/log.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/utils/log.js
 var require_log = __commonJS({
-  "node_modules/tesseract.js/src/utils/log.js"(exports) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/utils/log.js"(exports) {
     "use strict";
     var logging = false;
     exports.logging = logging;
@@ -593,9 +593,9 @@ var require_log = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/createScheduler.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/createScheduler.js
 var require_createScheduler = __commonJS({
-  "node_modules/tesseract.js/src/createScheduler.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/createScheduler.js"(exports, module) {
     "use strict";
     var createJob = require_createJob();
     var { log } = require_log();
@@ -668,9 +668,9 @@ var require_createScheduler = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/utils/getEnvironment.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/utils/getEnvironment.js
 var require_getEnvironment = __commonJS({
-  "node_modules/tesseract.js/src/utils/getEnvironment.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/utils/getEnvironment.js"(exports, module) {
     "use strict";
     module.exports = (key) => {
       const env = {};
@@ -689,9 +689,9 @@ var require_getEnvironment = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/utils/resolvePaths.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/utils/resolvePaths.js
 var require_resolvePaths = __commonJS({
-  "node_modules/tesseract.js/src/utils/resolvePaths.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/utils/resolvePaths.js"(exports, module) {
     "use strict";
     var isBrowser = require_getEnvironment()("type") === "browser";
     var resolveURL = isBrowser ? (s) => new URL(s, window.location.href).href : (s) => s;
@@ -707,9 +707,9 @@ var require_resolvePaths = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/constants/OEM.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/constants/OEM.js
 var require_OEM = __commonJS({
-  "node_modules/tesseract.js/src/constants/OEM.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/constants/OEM.js"(exports, module) {
     "use strict";
     module.exports = {
       TESSERACT_ONLY: 0,
@@ -720,9 +720,9 @@ var require_OEM = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/package.json
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/package.json
 var require_package = __commonJS({
-  "node_modules/tesseract.js/package.json"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/package.json"(exports, module) {
     module.exports = {
       name: "tesseract.js",
       version: "6.0.1",
@@ -817,9 +817,9 @@ var require_package = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/constants/defaultOptions.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/constants/defaultOptions.js
 var require_defaultOptions = __commonJS({
-  "node_modules/tesseract.js/src/constants/defaultOptions.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/constants/defaultOptions.js"(exports, module) {
     "use strict";
     module.exports = {
       /*
@@ -834,9 +834,9 @@ var require_defaultOptions = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/worker/browser/defaultOptions.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/worker/browser/defaultOptions.js
 var require_defaultOptions2 = __commonJS({
-  "node_modules/tesseract.js/src/worker/browser/defaultOptions.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/worker/browser/defaultOptions.js"(exports, module) {
     "use strict";
     var version2 = require_package().version;
     var defaultOptions = require_defaultOptions();
@@ -847,9 +847,9 @@ var require_defaultOptions2 = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/worker/browser/spawnWorker.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/worker/browser/spawnWorker.js
 var require_spawnWorker = __commonJS({
-  "node_modules/tesseract.js/src/worker/browser/spawnWorker.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/worker/browser/spawnWorker.js"(exports, module) {
     "use strict";
     module.exports = ({ workerPath, workerBlobURL }) => {
       let worker;
@@ -866,9 +866,9 @@ var require_spawnWorker = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/worker/browser/terminateWorker.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/worker/browser/terminateWorker.js
 var require_terminateWorker = __commonJS({
-  "node_modules/tesseract.js/src/worker/browser/terminateWorker.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/worker/browser/terminateWorker.js"(exports, module) {
     "use strict";
     module.exports = (worker) => {
       worker.terminate();
@@ -876,9 +876,9 @@ var require_terminateWorker = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/worker/browser/onMessage.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/worker/browser/onMessage.js
 var require_onMessage = __commonJS({
-  "node_modules/tesseract.js/src/worker/browser/onMessage.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/worker/browser/onMessage.js"(exports, module) {
     "use strict";
     module.exports = (worker, handler) => {
       worker.onmessage = ({ data }) => {
@@ -888,9 +888,9 @@ var require_onMessage = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/worker/browser/send.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/worker/browser/send.js
 var require_send = __commonJS({
-  "node_modules/tesseract.js/src/worker/browser/send.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/worker/browser/send.js"(exports, module) {
     "use strict";
     module.exports = async (worker, packet) => {
       worker.postMessage(packet);
@@ -898,9 +898,9 @@ var require_send = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/worker/browser/loadImage.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/worker/browser/loadImage.js
 var require_loadImage = __commonJS({
-  "node_modules/tesseract.js/src/worker/browser/loadImage.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/worker/browser/loadImage.js"(exports, module) {
     "use strict";
     var readFromBlobOrFile = (blob) => new Promise((resolve, reject) => {
       const fileReader = new FileReader();
@@ -951,9 +951,9 @@ var require_loadImage = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/worker/browser/index.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/worker/browser/index.js
 var require_browser = __commonJS({
-  "node_modules/tesseract.js/src/worker/browser/index.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/worker/browser/index.js"(exports, module) {
     "use strict";
     var defaultOptions = require_defaultOptions2();
     var spawnWorker = require_spawnWorker();
@@ -972,9 +972,9 @@ var require_browser = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/createWorker.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/createWorker.js
 var require_createWorker = __commonJS({
-  "node_modules/tesseract.js/src/createWorker.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/createWorker.js"(exports, module) {
     "use strict";
     var resolvePaths = require_resolvePaths();
     var createJob = require_createJob();
@@ -1161,9 +1161,9 @@ var require_createWorker = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/Tesseract.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/Tesseract.js
 var require_Tesseract = __commonJS({
-  "node_modules/tesseract.js/src/Tesseract.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/Tesseract.js"(exports, module) {
     "use strict";
     var createWorker = require_createWorker();
     var recognize = async (image, langs, options) => {
@@ -1185,9 +1185,9 @@ var require_Tesseract = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/constants/languages.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/constants/languages.js
 var require_languages = __commonJS({
-  "node_modules/tesseract.js/src/constants/languages.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/constants/languages.js"(exports, module) {
     "use strict";
     module.exports = {
       AFR: "afr",
@@ -1296,9 +1296,9 @@ var require_languages = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/constants/PSM.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/constants/PSM.js
 var require_PSM = __commonJS({
-  "node_modules/tesseract.js/src/constants/PSM.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/constants/PSM.js"(exports, module) {
     "use strict";
     module.exports = {
       OSD_ONLY: "0",
@@ -1319,9 +1319,9 @@ var require_PSM = __commonJS({
   }
 });
 
-// node_modules/tesseract.js/src/index.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/tesseract.js/src/index.js
 var require_src = __commonJS({
-  "node_modules/tesseract.js/src/index.js"(exports, module) {
+  "../../../../Users/mo/Documents/ChatGPT/\u5BA3\u4F20\u6750\u6599\u5236\u4F5C/\u7EDF\u4E00\u5DE5\u4F5C\u53F0/hosted-site/node_modules/tesseract.js/src/index.js"(exports, module) {
     "use strict";
     require_runtime();
     var createScheduler = require_createScheduler();
@@ -1343,7 +1343,7 @@ var require_src = __commonJS({
   }
 });
 
-// node_modules/pdfjs-dist/build/pdf.mjs
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/pdfjs-dist/build/pdf.mjs
 var __webpack_require__ = {};
 (() => {
   __webpack_require__.d = (exports, definition) => {
@@ -27714,7 +27714,7 @@ globalThis.pdfjsLib = {
   XfaLayer
 };
 
-// node_modules/fflate/esm/browser.js
+// ../../../../Users/mo/Documents/ChatGPT/宣传材料制作/统一工作台/hosted-site/node_modules/fflate/esm/browser.js
 var u8 = Uint8Array;
 var u16 = Uint16Array;
 var i32 = Int32Array;

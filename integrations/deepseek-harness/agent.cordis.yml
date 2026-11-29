@@ -3,4 +3,4 @@
   config:
     serverName: dacheng-profile
     transport: streamable-http
-    url: https://dacheng-profile-workbench.blush-whale-9999.chatgpt.site/mcp
+    url: https://dacheng-profile-workbench.blush-whale-9999.chatgpt.site/api/harness/mcp

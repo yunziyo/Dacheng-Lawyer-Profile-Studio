@@ -41,5 +41,9 @@ yarn-error.log*
 /outputs/
 /work/
 
+# Ignore conflict copies created by cloud file sync tools, e.g. "asset 2.bcmap".
+* 2.*
+* 2
+
 # OS metadata
 .DS_Store

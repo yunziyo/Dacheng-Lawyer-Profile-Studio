@@ -13,6 +13,10 @@ __pycache__/
 venv/
 .pytest_cache/
 
+# Ignore conflict copies created by cloud file sync tools.
+* 2.*
+* 2
+
 # Hosted Sites build/runtime artifacts
 hosted-site/node_modules/
 hosted-site/dist/

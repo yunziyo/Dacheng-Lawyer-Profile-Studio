@@ -291,7 +291,7 @@ class Handler(BaseHTTPRequestHandler):
             db.execute("INSERT INTO ai_handoffs VALUES (?,?, 'waiting', NULL, ?, ?)",
                        (fingerprint, platform, now, now + 15 * 60))
         self.reply({"code": code[:5] + "-" + code[5:], "platform": platform,
-                    "expiresAt": now + 15 * 60, "mcpUrl": BASE + "/mcp"}, 201)
+                    "expiresAt": now + 15 * 60, "mcpUrl": BASE + "/api/harness/mcp"}, 201)
 
     def poll_handoff(self):
         code = str(self.json(16 * 1024).get("code", "")).replace("-", "").upper()
@@ -510,14 +510,14 @@ class Handler(BaseHTTPRequestHandler):
         if (method, path) == ("GET", "/api/config"):
             return self.reply({"layouts": LAYOUTS,
                                "aiPlatforms": ["deepseek-harness"], "handoffMinutes": 15,
-                               "mcpUrl": BASE + "/mcp", "localMode": not CONFIGURED_BASE})
+                               "mcpUrl": BASE + "/api/harness/mcp", "localMode": not CONFIGURED_BASE})
         if (method, path) == ("POST", "/api/extract"):
             return self.extract(parse_qs(url.query))
         if (method, path) == ("POST", "/api/handoff/create"):
             return self.create_handoff()
         if (method, path) == ("POST", "/api/handoff/status"):
             return self.poll_handoff()
-        if (method, path) == ("POST", "/mcp"):
+        if method == "POST" and path in {"/mcp", "/api/harness/mcp"}:
             return self.mcp()
         if (method, path) == ("POST", "/api/card"):
             return self.card()
