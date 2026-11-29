@@ -14,7 +14,9 @@ HEADINGS = {
     "education": ("教育背景", "教育经历", "学历", "教育", "education"),
     "experience": ("工作经历", "执业经历", "职业经历", "工作经验", "experience"),
     "practice": ("业务领域", "专业领域", "专业方向", "擅长领域", "业务方向", "practice areas"),
-    "achievement": ("代表业绩", "代表案例", "代表项目", "代表成果", "主要业绩", "荣誉", "奖项", "发表文章", "论文", "著作", "publications"),
+    "case": ("典型案例", "代表案例", "代理案例", "代理案件", "诉讼案例", "仲裁案例", "项目经验", "项目业绩", "代表项目", "业绩案例", "部分案例", "典型项目", "精选案例", "重大案例", "法律服务案例", "顾问案例", "代理业绩"),
+    "client": ("主要客户", "代表客户", "服务客户", "客户名单", "主要服务客户", "代理公司", "服务企业", "代表企业", "行业客户", "服务过的客户", "服务单位", "顾问单位", "客户单位", "部分客户", "顾问企业", "客户及项目"),
+    "achievement": ("代表业绩", "代表成果", "主要业绩", "荣誉", "奖项", "发表文章", "论文", "著作", "publications"),
     "summary": ("个人简介", "个人介绍", "专业简介", "自我介绍", "个人概况", "profile", "summary"),
 }
 ROLE_WORDS = ("合伙人", "高级合伙人", "权益合伙人", "律师", "顾问", "主任", "资深律师", "执业律师")
@@ -87,6 +89,13 @@ def _heading(text: str) -> str | None:
     for category, labels in HEADINGS.items():
         if any(key == re.sub(r"\s+", "", label).lower() for label in labels):
             return category
+    if len(key) <= 40:
+        for label in HEADINGS["client"]:
+            if re.sub(r"\s+", "", label).lower() in key:
+                return "client"
+        for label in HEADINGS["case"]:
+            if re.sub(r"\s+", "", label).lower() in key:
+                return "case"
     return None
 
 
@@ -126,7 +135,7 @@ def extract(lines: list[Line]) -> dict:
         items.append({
             "id": f"f{len(items)+1}", "category": category, "label": label,
             "value": value[:700], "original": value[:700], "source": source, "sensitive": sensitive,
-            "status": "pending", "visibility": "omit" if category == "achievement" else None,
+            "status": "pending", "visibility": "omit" if category in ("achievement", "case", "client") else None,
         })
 
     name = _guess_name(lines)
@@ -161,11 +170,11 @@ def extract(lines: list[Line]) -> dict:
         if section is None and line_index < 14 and any(role in text for role in ROLE_WORDS) and len(text) < 48:
             add("identity", "职务", text, line.source)
             continue
-        if section in ("education", "experience", "practice", "achievement", "summary"):
+        if section in ("education", "experience", "practice", "achievement", "case", "client", "summary"):
             if email or phone:
                 continue
-            label = {"education": "教育", "experience": "经历", "practice": "业务", "achievement": "成果", "summary": "简介"}[section]
-            add(section, label, text, line.source, section == "achievement" and bool(CASE_RE.search(text)))
+            label = {"education": "教育", "experience": "经历", "practice": "业务", "achievement": "成果", "case": "典型案例", "client": "服务客户", "summary": "简介"}[section]
+            add(section, label, text, line.source, section in ("achievement", "case", "client") or bool(CASE_RE.search(text)))
         elif CASE_RE.search(text) and len(text) > 20:
             add("achievement", "可能涉及客户或案件", text, line.source, True)
 

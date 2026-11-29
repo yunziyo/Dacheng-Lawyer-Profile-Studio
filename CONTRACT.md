@@ -25,7 +25,7 @@
 | `POST /api/site/withdraw` | Bearer 管理令牌 | 撤回公开页面，链接显示撤回提示 |
 | `GET /p/{slug}` | 无 | 返回发布的公开个人网站 |
 
-`submit_confirmed_profile` 参数：`code`、`items[]`（字段必须属于姓名/职务/简介/联系方式/业务/经历/教育/成果；每项含 value，可选 sources、reviewNote）、可选 `warnings[]`。MCP 只接受 Harness 平台的有效 waiting 短码，短码更新为 `ready` 后不可重复提交。
+`submit_confirmed_profile` 参数：`code`、`items[]`（字段必须属于姓名/职务/简介/联系方式/业务/经历/教育/案例/客户/成果；每项含 value，可选 sources、reviewNote）、可选 `warnings[]`。MCP 只接受 Harness 平台的有效 waiting 短码，短码更新为 `ready` 后不可重复提交。
 
 MCP 上限为 256 KB，创建码/轮询接口为 16 KB。这些是结构化 JSON 请求的安全上限，不是简历文件限制。单项长度和数组数量按后端字段模型校验。
 

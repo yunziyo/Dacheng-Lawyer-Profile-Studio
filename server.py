@@ -64,9 +64,10 @@ FIELDS = {
     "phone": ("contact", "电话", 80), "email": ("contact", "邮箱", 254),
     "wechat": ("contact", "微信", 160), "practice": ("practice", "业务", 1500),
     "experience": ("experience", "经历", 2500), "education": ("education", "教育", 1500),
+    "case": ("achievement", "典型案例", 2500), "client": ("achievement", "服务客户", 2500),
     "achievement": ("achievement", "成果", 2500),
 }
-MULTI = {"practice", "experience", "education", "achievement"}
+MULTI = {"practice", "experience", "education", "case", "client", "achievement"}
 MEDIA = {"html": "text/html; charset=utf-8", "png": "image/png", "svg": "image/svg+xml"}
 ASSETS = {
     "/": HERE / "index.html",
@@ -132,23 +133,29 @@ def clean(value, limit, label):
     return value.replace("\x00", "").strip()
 
 
-def image_url(value, max_size=1000):
+def image_url(value, max_size=None):
     if not value:
         return ""
-    if not isinstance(value, str) or len(value) > 8_000_000 or not re.fullmatch(
+    if not isinstance(value, str) or len(value) > 28_000_000 or not re.fullmatch(
             r"data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+", value):
         raise Failure("请选择有效的 PNG、JPG 或 WebP 图片。")
     try:
         with Image.open(io.BytesIO(base64.b64decode(value.split(",", 1)[1], validate=True))) as picture:
             if picture.format not in {"PNG", "JPEG", "WEBP"} or picture.width * picture.height > 20_000_000:
                 raise ValueError
-            normalized = ImageOps.exif_transpose(picture).convert("RGBA")
-            normalized.thumbnail((max_size, max_size))
+            oriented = ImageOps.exif_transpose(picture)
+            if max_size:
+                oriented.thumbnail((max_size, max_size))
             data = io.BytesIO()
-            normalized.save(data, format="PNG", optimize=True)
+            if "A" in oriented.getbands():
+                oriented.convert("RGBA").save(data, format="PNG", optimize=True)
+                mime = "png"
+            else:
+                oriented.convert("RGB").save(data, format="JPEG", quality=95, optimize=True)
+                mime = "jpeg"
     except (OSError, ValueError, Image.DecompressionBombError) as error:
         raise Failure("无法读取这张图片。") from error
-    return "data:image/png;base64," + base64.b64encode(data.getvalue()).decode()
+    return f"data:image/{mime};base64," + base64.b64encode(data.getvalue()).decode()
 
 
 def render(kind, **options):
@@ -183,12 +190,12 @@ def site_content(data):
             if field in singles:
                 raise Failure(f"「{label}」只能选择一项。")
             singles.add(field)
-        if field == "achievement" and item.get("disclosure") is not True:
-            raise Failure("请逐项确认成果可以公开。")
-        published.append({"field": field, "value": value, **({"disclosure": True} if field == "achievement" else {})})
+        if field in {"case", "client", "achievement"} and item.get("disclosure") is not True:
+            raise Failure("请逐项确认案例、客户信息或成果已脱敏并可公开。")
+        published.append({"field": field, "value": value, **({"disclosure": True} if field in {"case", "client", "achievement"} else {})})
     if "name" not in singles:
         raise Failure("请先确认姓名。")
-    portrait = image_url(data.get("portrait"))
+    portrait = image_url(data.get("portrait"), 4000)
     return {"theme": theme, "items": published, "portrait": portrait}
 
 
@@ -243,7 +250,7 @@ class Handler(BaseHTTPRequestHandler):
             raise Failure("上传中断，请重试。")
         return data
 
-    def json(self, limit=12 * 1024**2):
+    def json(self, limit=36 * 1024**2):
         body = json.loads(self.read(limit))
         if not isinstance(body, dict):
             raise Failure("提交内容格式不正确。")

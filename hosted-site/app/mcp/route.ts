@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 
-const FIELDS = new Set(["name","title","hero","about","phone","email","wechat","practice","experience","education","achievement"]);
-const CAPS: Record<string, number> = {name:100,title:180,hero:1000,about:5000,phone:80,email:254,wechat:160,practice:1500,experience:2500,education:1500,achievement:2500};
+const FIELDS = new Set(["name","title","hero","about","phone","email","wechat","practice","experience","education","case","client","achievement"]);
+const CAPS: Record<string, number> = {name:100,title:180,hero:1000,about:5000,phone:80,email:254,wechat:160,practice:1500,experience:2500,education:1500,case:2500,client:2500,achievement:2500};
 type ProfileItem = {field:string;value:string;sources:string[];reviewNote:string};
 
 function json(data: unknown, status = 200): Response {

@@ -13,10 +13,12 @@ import extractor as rules
 
 LABEL_FIELDS = {"姓名": "name", "职务": "title", "电话": "phone", "邮箱": "email",
                 "微信": "wechat", "简介": "about", "业务": "practice", "经历": "experience",
-                "教育": "education", "成果": "achievement", "可能涉及客户或案件": "achievement"}
-INLINE = re.compile(r"[ \t]*(姓名|律师姓名|现任职务|职务|职位|执业身份|联系电话|手机|电话|电子邮箱|邮箱|微信号|微信|个人简介|专业方向|执业经历|教育背景|代表案例)\s*[:：]\s*")
+                "教育": "education", "成果": "achievement", "典型案例": "case", "服务客户": "client",
+                "可能涉及客户或案件": "case"}
+INLINE = re.compile(r"[ \t]*(姓名|律师姓名|现任职务|职务|职位|执业身份|联系电话|手机|电话|电子邮箱|邮箱|微信号|微信|个人简介|专业方向|执业经历|教育背景|代表案例|典型案例|主要客户|代表客户|服务客户)\s*[:：]\s*")
 LABEL_ALIASES = {"律师姓名": "姓名", "现任职务": "职务", "职位": "职务", "执业身份": "职务",
-                 "联系电话": "电话", "手机": "电话", "电子邮箱": "邮箱", "微信号": "微信"}
+                 "联系电话": "电话", "手机": "电话", "电子邮箱": "邮箱", "微信号": "微信",
+                 "代表案例": "典型案例", "主要客户": "服务客户", "代表客户": "服务客户"}
 PHONE_CANDIDATE = re.compile(r"(?<![\w\d])(?:\+?86[ -]?)?(?:1[3-9]\d(?:[ -]?\d){8}|(?:\(?0\d{2,3}\)?[ -]?)\d{7,8})(?!\d)")
 
 
@@ -107,7 +109,7 @@ def parse_resume(name, data, max_pdf_pages, ocr_timeout):
 
     for line in normalized:
         label, separator, value = line.text.partition("：")
-        if separator and label in {"姓名", "职务", "微信"} and len(value.strip()) <= 80:
+        if separator and label in {"姓名", "职务", "微信", "典型案例", "服务客户"} and len(value.strip()) <= 2500:
             add(LABEL_FIELDS[label], value, line.source)
         for match in rules.EMAIL_RE.finditer(line.text):
             add("email", match[0], line.source)

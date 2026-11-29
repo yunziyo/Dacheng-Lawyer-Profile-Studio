@@ -125,7 +125,7 @@ details>summary{cursor:pointer;color:var(--violet-dark)}
 .omitted li+li{margin-top:.5rem}
 .omitted li button{margin-left:.7rem}
 .portrait-field{margin-top:.85rem;max-width:25rem}
-.portrait-field img{width:110px;height:110px;object-fit:cover;margin:.6rem 0;border-radius:5px}
+.portrait-field img{width:auto;height:auto;max-width:220px;max-height:220px;object-fit:contain;margin:.6rem 0;border-radius:5px}
 .review-actions{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-top:1.3rem}
 #website-preview{width:100%;height:clamp(440px,70vh,820px);background:var(--paper);border:1px solid var(--line);border-radius:4px;display:block}
 .preview-panel>.hint{margin-top:.65rem}

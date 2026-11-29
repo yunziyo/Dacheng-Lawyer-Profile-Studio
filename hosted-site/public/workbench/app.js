@@ -15,9 +15,9 @@
     ["基本信息", [["name","姓名"],["title","现任职务"],["phone","电话"],["email","邮箱"],["wechat","微信号"]]],
     ["个人简介", [["hero","首页短简介"],["about","关于页介绍"]]],
     ["业务与经历", [["practice","专业方向"],["experience","执业经历"],["education","教育背景"]]],
-    ["可公开成果", [["achievement","成果"]]],
+    ["案例、客户与成果（逐项核对公开权限）", [["case","典型案例"],["client","服务客户"],["achievement","成果"]]],
   ];
-  const multiple = new Set(["practice","experience","education","achievement"]);
+  const multiple = new Set(["practice","experience","education","case","client","achievement"]);
   const themes = SiteRenderer.templates.slice(0,6);
   const state = {
     config:null, route:"home", card:{template:"01",side:"front",data:{},qr:""},
@@ -75,26 +75,22 @@
     setTimeout(()=>URL.revokeObjectURL(url),1500);
   }
 
-  async function picture(file, max, preserveTransparency){
-    if (!["image/png","image/jpeg","image/webp"].includes(file.type) || file.size > 12*1024**2) {
-      throw new Error("请选择 12 MB 以内的 PNG、JPG 或 WebP 图片。");
+  async function picture(file){
+    if (!["image/png","image/jpeg","image/webp"].includes(file.type) || file.size > 20*1024**2) {
+      throw new Error("请选择 20 MB 以内的 PNG、JPG 或 WebP 图片。");
     }
     const url = URL.createObjectURL(file);
     try {
       const image = new Image();
       image.src = url;
       await image.decode();
-      if (image.naturalWidth * image.naturalHeight > 25_000_000) throw new Error("图片尺寸过大，请换一张图片。");
-      const scale = Math.min(1,max/Math.max(image.naturalWidth,image.naturalHeight));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1,Math.round(image.naturalWidth*scale));
-      canvas.height = Math.max(1,Math.round(image.naturalHeight*scale));
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.imageSmoothingEnabled = !preserveTransparency;
-      ctx.drawImage(image,0,0,canvas.width,canvas.height);
-      return preserveTransparency ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg",.89);
+      if (image.naturalWidth * image.naturalHeight > 20_000_000) throw new Error("图片像素过大，暂时无法处理，请选择较小尺寸的原图。");
+      return await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(String(reader.result||""));
+        reader.onerror=()=>reject(new Error("无法读取图片文件。"));
+        reader.readAsDataURL(file);
+      });
     } finally { URL.revokeObjectURL(url); }
   }
 
@@ -226,7 +222,7 @@
 
   function upper(field, layout){
     return ({hero:layout.hero,about:layout.about,practice:layout.practice,experience:layout.record,
-             education:layout.record,achievement:layout.achievement})[field];
+             education:layout.record,case:layout.achievement,client:layout.achievement,achievement:layout.achievement})[field];
   }
 
   function reviewField(field,label,layout){
@@ -237,6 +233,7 @@
     const suggested = upper(field,layout);
     const editingNew = site.edit?.field === field && !site.edit.id;
     const portrait = field === "name" ? `<div class="portrait-field"><label for="portrait-upload">职业照（可选）</label>
+      <p class="hint">保留图片原始清晰度和比例。若简历内照片较小或模糊，请上传原始职业照。</p>
       <input type="file" id="portrait-upload" data-image="portrait" accept="image/png,image/jpeg,image/webp">
       ${site.portrait ? `<img alt="已选职业照" src="${site.portrait}">${ctl("移除职业照","clear-portrait")}` : ""}</div>` : "";
     const conflict = !multiple.has(field) && candidates.length > 1 ? '<p class="hint warning">识别到多个候选，请核对后选择一项。</p>' : "";
@@ -253,29 +250,30 @@
     const over = suggested && count(row.value)>suggested;
     const originals = (row.originals || row.refs.map(index=>state.site.sources[index])).filter(Boolean);
     const status = row.accepted ? "已使用" : (row.review==="ocr" ? "扫描识别，请核对" : row.review==="ai" ? "AI 建议" : "待核对");
-    const confirm = row.field==="achievement" ? "展示在网站" :
+    const guarded = ["case","client","achievement"].includes(row.field);
+    const confirm = guarded ? "展示在网站" :
       (row.review==="ai" && accepted().some(item=>item.field===row.field) && !multiple.has(row.field) ? "应用建议" : "使用这项");
-    const publicCheck = row.field==="achievement" ? `<label class="check-line"><input type="checkbox" data-public-approval="${row.id}" ${row.publicApproved ? "checked" : ""}>我已核实这项内容的真实性，并确认具有公开权限</label>` : "";
+    const publicCheck = guarded ? `<label class="check-line"><input type="checkbox" data-public-approval="${row.id}" ${row.publicApproved ? "checked" : ""}>我已核实内容真实，并确认已脱敏或有权公开</label>` : "";
     return `<article class="candidate ${row.accepted ? "accepted" : ""}" id="row-${row.id}">
       <span class="candidate-status">${status}</span>
       ${state.site.edit?.id === row.id ? editForm(row.value,row.field,row.id) : `<p class="candidate-value">${esc(row.value)}</p>
       ${row.reviewNote ? `<p class="hint">${esc(row.reviewNote)}</p>` : ""}
       ${over ? `<p class="hint warning">当前 ${count(row.value)} 字。可精简文字并查看预览。</p>` : ""}
-      ${publicCheck}<div class="actions">${!row.accepted ? ctl(confirm,"accept-row",{value:row.id,disabled:row.field==="achievement" && !row.publicApproved}) : ""}
+      ${publicCheck}<div class="actions">${!row.accepted ? ctl(confirm,"accept-row",{value:row.id,disabled:guarded && !row.publicApproved}) : ""}
         ${ctl("修改","edit-row",{value:row.id})}${ctl("暂不使用","omit-row",{value:row.id})}</div>`}
       ${originals.length ? `<details><summary>查看原文</summary>${originals.map(original=>`<p class="original"><small>${esc(original.label)}</small>${esc(original.text)}</p>`).join("")}</details>` : ""}
     </article>`;
   }
 
   function editForm(value,field,id){
-    const multi = ["hero","about","practice","experience","education","achievement"].includes(field);
+    const multi = ["hero","about","practice","experience","education","case","client","achievement"].includes(field);
     const label = groups.flatMap(([,fields])=>fields).find(([key])=>key===field)[1];
-    const caps = {name:100,title:180,hero:1000,about:5000,phone:80,email:254,wechat:160,practice:1500,experience:2500,education:1500,achievement:2500};
+    const caps = {name:100,title:180,hero:1000,about:5000,phone:80,email:254,wechat:160,practice:1500,experience:2500,education:1500,case:2500,client:2500,achievement:2500};
     return `<form class="inline-form" data-edit="${field}" data-id="${id || ""}">
       <label for="field-entry">${label}</label>
       ${multi ? `<textarea id="field-entry" name="value" maxlength="${caps[field]}" required rows="4">${esc(value)}</textarea>` :
         `<input id="field-entry" name="value" maxlength="${caps[field]}" required value="${esc(value)}">`}
-      <div class="actions"><button class="primary" type="submit">${field==="achievement" ? "确认可公开并使用" : "使用此内容"}</button>
+      <div class="actions"><button class="primary" type="submit">${["case","client","achievement"].includes(field) ? "确认可公开并使用" : "使用此内容"}</button>
       ${ctl("取消","cancel-edit")}</div></form>`;
   }
 
@@ -320,16 +318,14 @@
     page(true);
   }
 
-  const storageShape = () => ({theme:state.site.theme,portrait:state.site.portrait,
-    items:accepted().map(row=>({field:row.field,value:row.value,disclosure:row.field==="achievement"}))});
   const publishShape = () => ({theme:state.site.theme,portrait:state.site.portrait,
-    items:accepted().map(row=>({field:row.field,value:row.value,disclosure:row.field==="achievement"&&row.publicApproved===true}))});
+    items:accepted().map(row=>({field:row.field,value:row.value,disclosure:["case","client","achievement"].includes(row.field)&&row.publicApproved===true}))});
 
   async function preview(){
     const site=state.site;
-    const fields={name:["identity","姓名"],title:["identity","职务"],phone:["contact","电话"],email:["contact","邮箱"],wechat:["contact","微信"],hero:["hero","首页简介"],about:["summary","简介"],practice:["practice","专业方向"],experience:["experience","执业经历"],education:["education","教育背景"],achievement:["achievement","成果"]};
+    const fields={name:["identity","姓名"],title:["identity","职务"],phone:["contact","电话"],email:["contact","邮箱"],wechat:["contact","微信"],hero:["hero","首页简介"],about:["summary","简介"],practice:["practice","专业方向"],experience:["experience","执业经历"],education:["education","教育背景"],case:["achievement","典型案例"],client:["achievement","服务客户"],achievement:["achievement","成果"]};
     const items=accepted().map(row=>({category:fields[row.field]?.[0],label:fields[row.field]?.[1],value:row.value,status:"accepted",
-      disclosureOk:row.field==="achievement" && row.publicApproved===true,visibility:"public"}));
+      disclosureOk:["case","client","achievement"].includes(row.field) && row.publicApproved===true,visibility:"public"}));
     const logoResponse=await fetch("/brand.png");
     if(!logoResponse.ok) throw new Error("品牌标识读取失败，请重试。");
     const logoBytes=new Uint8Array(await logoResponse.arrayBuffer());
@@ -359,7 +355,7 @@
       newSite();
       state.site.theme=result.content.theme||"quiet";
       state.site.portrait=result.content.portrait||"";
-      const fieldByLabel={"姓名":"name","职务":"title","电话":"phone","邮箱":"email","微信":"wechat","首页简介":"hero","简介":"about","专业方向":"practice","执业经历":"experience","教育背景":"education","成果":"achievement"};
+      const fieldByLabel={"姓名":"name","职务":"title","电话":"phone","邮箱":"email","微信":"wechat","首页简介":"hero","简介":"about","专业方向":"practice","执业经历":"experience","教育背景":"education","典型案例":"case","服务客户":"client","成果":"achievement"};
       (result.content.items||[]).forEach(item=>{const field=fieldByLabel[item.label];if(field)addRow(field,item.value,{accepted:true,publicApproved:item.disclosureOk===true});});
       state.site.step="review";
     }catch(error){if(loadingManage===token)state.manage={token,error:error.message};}
@@ -381,7 +377,7 @@
     if (response.ocrPages.length) active.notes.push("已识别扫描页。请优先核对姓名、职务、电话和邮箱。");
     active.sample=sample;
     active.portrait=sample ? await request("/sample/portrait.png",{raw:true}).then(response=>response.blob())
-      .then(blob=>picture(blob,900,false)).catch(()=>"") : active.portrait;
+      .then(blob=>picture(blob)).catch(()=>"") : active.portrait;
     active.aiMessage="已从原件提取候选资料，请逐条核对。";
     active.reviewId++;
     inferResumeCandidates(response.sources).forEach(item=>addRow(item.field,item.value,{refs:[item.source],review:item.review}));
@@ -390,19 +386,36 @@
 
   function inferResumeCandidates(sources){
     const found=[]; const seen=new Set();
-    const aliases={"姓名":"name","律师姓名":"name","职务":"title","现任职务":"title","职位":"title","执业身份":"title","微信":"wechat","微信号":"wechat","电话":"phone","手机":"phone","联系电话":"phone","邮箱":"email","电子邮箱":"email"};
-    const labels=Object.keys(aliases).join("|");
-    const add=(field,value,source,review="source")=>{value=String(value||"").trim();const key=field+"|"+value;if(value&&!seen.has(key)){seen.add(key);found.push({field,value,source,review});}};
+    const aliases={"姓名":"name","律师姓名":"name","职务":"title","现任职务":"title","职位":"title","执业身份":"title","微信":"wechat","微信号":"wechat","电话":"phone","手机":"phone","联系电话":"phone","邮箱":"email","电子邮箱":"email","简介":"about","个人简介":"about","专业方向":"practice","业务领域":"practice","专业领域":"practice","执业经历":"experience","工作经历":"experience","教育背景":"education","教育经历":"education","代表案例":"case","典型案例":"case","代理案例":"case","代理案件":"case","诉讼案例":"case","仲裁案例":"case","项目经验":"case","项目业绩":"case","代表项目":"case","业绩案例":"case","精选案例":"case","重大案例":"case","法律服务案例":"case","顾问案例":"case","代理业绩":"case","主要客户":"client","代表客户":"client","服务客户":"client","代理公司":"client","服务企业":"client","代表企业":"client","行业客户":"client","服务单位":"client","顾问单位":"client","客户单位":"client","部分客户":"client","顾问企业":"client","客户及项目":"client","代表业绩":"achievement","代表成果":"achievement","荣誉":"achievement","奖项":"achievement"};
+    const headingAliases=Object.keys(aliases).filter(label=>["about","practice","experience","education","case","client","achievement"].includes(aliases[label])).sort((a,b)=>b.length-a.length);
+    const headingKey=value=>String(value||"").replace(/[\s:：/｜|—-]/g,"").toLowerCase();
+    const byHeading=new Map(headingAliases.map(label=>[headingKey(label),aliases[label]]));
+    const add=(field,value,source,review="source")=>{value=String(value||"").replace(/^[•●·▪◆\s-]+/,"").trim();const key=field+"|"+value;if(value&&!seen.has(key)){seen.add(key);found.push({field,value,source,review});}};
+    let section="";
     for(let i=0;i<sources.length;i++){
-      const text=sources[i].text.trim();
-      const inline=new RegExp(`(?:^|[\\s，,；;])(${labels})\\s*[:：]\\s*([^，,；;]{1,160})`,"g");
-      for(const match of text.matchAll(inline)) add(aliases[match[1]],match[2],i,sources[i].method==="ocr"?"ocr":"source");
-      if(!/身份证|案号|客户|委托人|案件/.test(text)){
-        const email=text.match(/[\w.+-]+@[\w.-]+\.[\w-]+/);
-        if(email) add("email",email[0],i,sources[i].method==="ocr"?"ocr":"source");
-        const phone=text.match(/(?<![\w\d])(?:\+?86[ -]?)?(?:1[3-9]\d(?:[ -]?\d){8}|(?:\(?0\d{2,3}\)?[ -]?)\d{7,8})(?!\d)/);
-        if(phone) add("phone",phone[0],i,sources[i].method==="ocr"?"ocr":"source");
+      const text=String(sources[i].text||"").trim();
+      const review=sources[i].method==="ocr"?"ocr":"source";
+      let exact=byHeading.get(headingKey(text));
+      if(!exact && text.length<=40 && /[|｜/]/.test(text)){
+        const clientHeading=headingAliases.find(label=>aliases[label]==="client"&&headingKey(text).includes(headingKey(label)));
+        const caseHeading=headingAliases.find(label=>aliases[label]==="case"&&headingKey(text).includes(headingKey(label)));
+        exact=clientHeading ? "client" : caseHeading ? "case" : "";
       }
+      if(exact){section=exact;continue;}
+      const inlineHeading=headingAliases.find(label=>text.startsWith(label+"：")||text.startsWith(label+":"));
+      let body=text;
+      if(inlineHeading){section=aliases[inlineHeading];body=text.slice(inlineHeading.length+1).trim();}
+      if(!body)continue;
+      const contactLabels=Object.keys(aliases).filter(label=>["name","title","phone","email","wechat"].includes(aliases[label])).join("|");
+      const labeled=new RegExp(`(?:^|[\\s，,；;])(${contactLabels})\\s*[:：]\\s*([^，,；;]{1,160})`,"g");
+      for(const match of body.matchAll(labeled))add(aliases[match[1]],match[2],i,review);
+      if(!/身份证|案号|客户|委托人|案件/.test(body)){
+        const email=body.match(/[\w.+-]+@[\w.-]+\.[\w-]+/);
+        if(email)add("email",email[0],i,review);
+        const phone=body.match(/(?<![\w\d])(?:\+?86[ -]?)?(?:1[3-9]\d(?:[ -]?\d){8}|(?:\(?0\d{2,3}\)?[ -]?)\d{7,8})(?!\d)/);
+        if(phone)add("phone",phone[0],i,review);
+      }
+      if(section && !["name","title","phone","email","wechat"].includes(section))add(section,body,i,review);
     }
     return found;
   }
@@ -511,7 +524,7 @@
     "copy-handoff-code":()=>copyText(state.site.handoff?.code||""),
     "copy-handoff-prompt":()=>{
       const h=state.site.handoff;
-      const prompt=`请按“大成律师简历整理” Skill 流程读取我本次上传的 Word/PDF 简历。\n\n工作台传输码：${h?.code||""}\n\n请整理律师个人网站资料，提取姓名、职务、联系方式、个人简介、专业方向、执业经历、教育背景和可能的成果；按“${h?.themeName||"柔紫编排"}”模板调整篇幅，保留每项原文依据，指出不确定和可能涉及客户/案件披露的内容，不要编造事实。先逐项展示候选和来源让我核对；只有我明确确认后才调用 MCP 工具 submit_confirmed_profile 送回工作台。不要自动确认或直接生成成品。`;
+      const prompt=`请按“大成律师简历整理” Skill 流程读取我本次上传的 Word/PDF 简历。\n\n工作台传输码：${h?.code||""}\n\n请整理律师个人网站资料，提取姓名、职务、联系方式、个人简介、专业方向、执业经历、教育背景、典型案例、服务客户/代理公司和成果；案例及客户信息单独列项并标记披露权限待核；按“${h?.themeName||"柔紫编排"}”模板调整篇幅，保留每项原文依据，指出不确定和可能涉及客户/案件披露的内容，不要编造事实。先逐项展示候选和来源让我核对；只有我明确确认后才调用 MCP 工具 submit_confirmed_profile 送回工作台。不要自动确认或直接生成成品。`;
       return copyText(prompt);
     },
     "reset-handoff":()=>{state.site.handoff=null;page();},
@@ -610,13 +623,13 @@
 
   main.addEventListener("change",async event=>{
     const approval=event.target.dataset.publicApproval;
-    if(approval){const row=state.site.rows.find(item=>item.id===Number(approval));if(row){row.publicApproved=event.target.checked;page();}return;}
+    if(approval){const row=state.site.rows.find(item=>item.id===Number(approval));if(row){row.publicApproved=event.target.checked;if(!row.publicApproved)row.accepted=false;page();}return;}
     const type=event.target.dataset.image;
     const file=event.target.files?.[0];
     if(!type || !file) return;
     const site=state.site;
     try{
-      const data=await picture(file,type==="qr" ? 1400 : 900,type==="qr");
+      const data=await picture(file);
       if(type==="qr"){state.card.qr=data;state.card.side="back";}
       if(type==="portrait" && site===state.site) site.portrait=data;
       page();

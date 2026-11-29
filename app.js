@@ -15,9 +15,9 @@
     ["基本信息", [["name","姓名"],["title","现任职务"],["phone","电话"],["email","邮箱"],["wechat","微信号"]]],
     ["个人简介", [["hero","首页短简介"],["about","关于页介绍"]]],
     ["业务与经历", [["practice","专业方向"],["experience","执业经历"],["education","教育背景"]]],
-    ["可公开成果", [["achievement","成果"]]],
+    ["案例、客户与成果（逐项核对公开权限）", [["case","典型案例"],["client","服务客户"],["achievement","成果"]]],
   ];
-  const multiple = new Set(["practice","experience","education","achievement"]);
+  const multiple = new Set(["practice","experience","education","case","client","achievement"]);
   const themes = SiteRenderer.templates.slice(0,6);
   const state = {
     config:null, route:"home", card:{template:"01",side:"front",data:{},qr:""},
@@ -82,26 +82,22 @@
     setTimeout(()=>URL.revokeObjectURL(url),1500);
   }
 
-  async function picture(file, max, preserveTransparency){
-    if (!["image/png","image/jpeg","image/webp"].includes(file.type) || file.size > 12*1024**2) {
-      throw new Error("请选择 12 MB 以内的 PNG、JPG 或 WebP 图片。");
+  async function picture(file){
+    if (!["image/png","image/jpeg","image/webp"].includes(file.type) || file.size > 20*1024**2) {
+      throw new Error("请选择 20 MB 以内的 PNG、JPG 或 WebP 图片。");
     }
     const url = URL.createObjectURL(file);
     try {
       const image = new Image();
       image.src = url;
       await image.decode();
-      if (image.naturalWidth * image.naturalHeight > 25_000_000) throw new Error("图片尺寸过大，请换一张图片。");
-      const scale = Math.min(1,max/Math.max(image.naturalWidth,image.naturalHeight));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1,Math.round(image.naturalWidth*scale));
-      canvas.height = Math.max(1,Math.round(image.naturalHeight*scale));
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.imageSmoothingEnabled = !preserveTransparency;
-      ctx.drawImage(image,0,0,canvas.width,canvas.height);
-      return preserveTransparency ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg",.89);
+      if (image.naturalWidth * image.naturalHeight > 20_000_000) throw new Error("图片像素过大，暂时无法处理，请选择较小尺寸的原图。");
+      return await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(String(reader.result||""));
+        reader.onerror=()=>reject(new Error("无法读取图片文件。"));
+        reader.readAsDataURL(file);
+      });
     } finally { URL.revokeObjectURL(url); }
   }
 
@@ -219,7 +215,7 @@
     if(handoff.state==="ready") return `<section class="handoff-box" role="status"><h3>资料已送回工作台</h3><p>AI 整理结果已载入。请逐项核对，点选要用于网站的候选资料。</p></section>`;
     if(handoff.state==="expired") return `<section class="handoff-box" role="status"><h3>传输码已失效</h3><p>为保护资料，传输码 15 分钟后过期。请重新创建。</p></section>`;
     if(handoff.state==="consumed") return `<section class="handoff-box" role="status"><h3>资料已导入</h3><p>这组传输码只能使用一次。若需要再整理，请创建新的传输码。</p></section>`;
-    const prompt=`请按“大成律师简历整理” Skill 流程读取我本次对话上传的 Word/PDF 简历。\n\n工作台传输码：${handoff.code}\n\n请按个人网站资料整理：提取姓名、职务、联系方式、个人简介、专业方向、执业经历、教育背景和可能的成果；根据个人网站所选模板“${handoff.themeName || "柔紫编排"}”调整篇幅。保留每项来源依据，指出无法确认、过长或可能涉及客户/案件披露的内容。不要编造事实。先把候选逐项展示给我，由我核对；只有我明确回复确认后，才能调用 MCP 工具 submit_confirmed_profile 把候选资料送回工作台。不要自动确认，也不要生成名片或网站成品。`;
+    const prompt=`请按“大成律师简历整理” Skill 流程读取我本次对话上传的 Word/PDF 简历。\n\n工作台传输码：${handoff.code}\n\n请按个人网站资料整理：提取姓名、职务、联系方式、个人简介、专业方向、执业经历、教育背景、典型案例、服务客户/代理公司和成果；案例及客户信息单独列项并标记披露权限待核；根据个人网站所选模板“${handoff.themeName || "柔紫编排"}”调整篇幅。保留每项来源依据，指出无法确认、过长或可能涉及客户/案件披露的内容。不要编造事实。先把候选逐项展示给我，由我核对；只有我明确回复确认后，才能调用 MCP 工具 submit_confirmed_profile 把候选资料送回工作台。不要自动确认，也不要生成名片或网站成品。`;
     return `<section class="handoff-box"><h3>${label} 传输码</h3>
       <p>在 ${label} 中打开已安装的“大成律师简历整理”工具，上传 Word/PDF 简历，并把下方指令发给它。完成逐项确认后，工具会将候选资料送回本页面。</p>
       <p class="hint">工作台只暂存这些候选字段和来源摘录用于本次回填，不保存简历原件。15 分钟后传输码不可兑换；过期记录会在下次创建传输码或尝试读取时清理。</p>
@@ -253,7 +249,7 @@
 
   function upper(field, layout){
     return ({hero:layout.hero,about:layout.about,practice:layout.practice,experience:layout.record,
-             education:layout.record,achievement:layout.achievement})[field];
+             education:layout.record,case:layout.achievement,client:layout.achievement,achievement:layout.achievement})[field];
   }
 
   function reviewField(field,label,layout){
@@ -264,6 +260,7 @@
     const suggested = upper(field,layout);
     const editingNew = site.edit?.field === field && !site.edit.id;
     const portrait = field === "name" ? `<div class="portrait-field"><label for="portrait-upload">职业照（可选）</label>
+      <p class="hint">保留图片原始清晰度和比例。若简历内照片较小或模糊，请上传原始职业照。</p>
       <input type="file" id="portrait-upload" data-image="portrait" accept="image/png,image/jpeg,image/webp">
       ${site.portrait ? `<img alt="已选职业照" src="${site.portrait}">${ctl("移除职业照","clear-portrait")}` : ""}</div>` : "";
     const conflict = !multiple.has(field) && candidates.length > 1 ? '<p class="hint warning">识别到多个候选，请核对后选择一项。</p>' : "";
@@ -280,28 +277,30 @@
     const over = suggested && count(row.value)>suggested;
     const originals = (row.originals || row.refs.map(index=>state.site.sources[index])).filter(Boolean);
     const status = row.accepted ? "已使用" : (row.review==="ocr" ? "扫描识别，请核对" : row.review==="ai" ? "AI 建议" : "待核对");
-    const confirm = row.field==="achievement" ? "展示在网站" :
+    const guarded = ["case","client","achievement"].includes(row.field);
+    const confirm = guarded ? "展示在网站" :
       (row.review==="ai" && accepted().some(item=>item.field===row.field) && !multiple.has(row.field) ? "应用建议" : "使用这项");
+    const publicCheck = guarded ? `<label class="check-line"><input type="checkbox" data-public-approval="${row.id}" ${row.publicApproved ? "checked" : ""}>我已核实内容真实，并确认已脱敏或有权公开</label>` : "";
     return `<article class="candidate ${row.accepted ? "accepted" : ""}" id="row-${row.id}">
       <span class="candidate-status">${status}</span>
       ${state.site.edit?.id === row.id ? editForm(row.value,row.field,row.id) : `<p class="candidate-value">${esc(row.value)}</p>
       ${row.reviewNote ? `<p class="hint">${esc(row.reviewNote)}</p>` : ""}
       ${over ? `<p class="hint warning">当前 ${count(row.value)} 字。可精简文字并查看预览。</p>` : ""}
-      <div class="actions">${!row.accepted ? ctl(confirm,"accept-row",{value:row.id}) : ""}
+      ${publicCheck}<div class="actions">${!row.accepted ? ctl(confirm,"accept-row",{value:row.id,disabled:guarded && !row.publicApproved}) : ""}
         ${ctl("修改","edit-row",{value:row.id})}${ctl("暂不使用","omit-row",{value:row.id})}</div>`}
       ${originals.length ? `<details><summary>查看原文</summary>${originals.map(original=>`<p class="original"><small>${esc(original.label)}</small>${esc(original.text)}</p>`).join("")}</details>` : ""}
     </article>`;
   }
 
   function editForm(value,field,id){
-    const multi = ["hero","about","practice","experience","education","achievement"].includes(field);
+    const multi = ["hero","about","practice","experience","education","case","client","achievement"].includes(field);
     const label = groups.flatMap(([,fields])=>fields).find(([key])=>key===field)[1];
-    const caps = {name:100,title:180,hero:1000,about:5000,phone:80,email:254,wechat:160,practice:1500,experience:2500,education:1500,achievement:2500};
+    const caps = {name:100,title:180,hero:1000,about:5000,phone:80,email:254,wechat:160,practice:1500,experience:2500,education:1500,case:2500,client:2500,achievement:2500};
     return `<form class="inline-form" data-edit="${field}" data-id="${id || ""}">
       <label for="field-entry">${label}</label>
       ${multi ? `<textarea id="field-entry" name="value" maxlength="${caps[field]}" required rows="4">${esc(value)}</textarea>` :
         `<input id="field-entry" name="value" maxlength="${caps[field]}" required value="${esc(value)}">`}
-      <div class="actions"><button class="primary" type="submit">${field==="achievement" ? "确认可公开并使用" : "使用此内容"}</button>
+      <div class="actions"><button class="primary" type="submit">${["case","client","achievement"].includes(field) ? "确认可公开并使用" : "使用此内容"}</button>
       ${ctl("取消","cancel-edit")}</div></form>`;
   }
 
@@ -350,7 +349,7 @@
   }
 
   const storageShape = () => ({theme:state.site.theme,portrait:state.site.portrait,
-    items:accepted().map(row=>({field:row.field,value:row.value,disclosure:row.field==="achievement"}))});
+    items:accepted().map(row=>({field:row.field,value:row.value,disclosure:["case","client","achievement"].includes(row.field)&&row.publicApproved===true}))});
 
   async function preview(){
     const data=storageShape();
@@ -380,7 +379,7 @@
     if (response.ocrPages.length) active.notes.push("已识别扫描页。请优先核对姓名、职务、电话和邮箱。");
     active.sample=sample;
     active.portrait=sample ? await request("/sample/portrait.png",{raw:true}).then(response=>response.blob())
-      .then(blob=>picture(blob,900,false)).catch(()=>"") : active.portrait;
+      .then(blob=>picture(blob)).catch(()=>"") : active.portrait;
     active.aiMessage="已从原件提取候选资料，请逐条核对。";
     active.reviewId++;
     response.items.forEach(item=>addRow(item.field,item.value,{refs:item.sources,review:item.review}));
@@ -533,7 +532,7 @@
     "copy-handoff-code":()=>copyText(state.site.handoff?.code || ""),
     "copy-handoff-prompt":()=>{
       const h=state.site.handoff;
-      const prompt=`请使用“大成律师简历整理”工具读取我本次对话上传的 Word/PDF 简历。\n\n工作台传输码：${h?.code || ""}\n\n请按个人网站资料整理，提取姓名、职务、联系方式、个人简介、专业方向、执业经历、教育背景和可能的成果；根据“${h?.themeName || "柔紫编排"}”模板调整篇幅，保留每项来源依据并指出无法确认或可能涉及客户/案件披露的内容，不要编造事实。先逐项展示候选，由我核对；只有我明确回复确认后，才调用工具送回工作台。不要自动确认或直接生成成品。`;
+      const prompt=`请使用“大成律师简历整理”工具读取我本次对话上传的 Word/PDF 简历。\n\n工作台传输码：${h?.code || ""}\n\n请按个人网站资料整理，提取姓名、职务、联系方式、个人简介、专业方向、执业经历、教育背景、典型案例、服务客户/代理公司和成果；案例及客户信息单独列项并标记披露权限待核；根据“${h?.themeName || "柔紫编排"}”模板调整篇幅，保留每项来源依据并指出无法确认或可能涉及客户/案件披露的内容，不要编造事实。先逐项展示候选，由我核对；只有我明确回复确认后，才调用工具送回工作台。不要自动确认或直接生成成品。`;
       return copyText(prompt);
     },
     "reset-handoff":()=>{state.site.handoff=null;page();},
@@ -616,12 +615,14 @@
   });
 
   main.addEventListener("change",async event=>{
+    const approval=event.target.dataset.publicApproval;
+    if(approval){const row=state.site.rows.find(item=>item.id===Number(approval));if(row){row.publicApproved=event.target.checked;if(!row.publicApproved)row.accepted=false;page();}return;}
     const type=event.target.dataset.image;
     const file=event.target.files?.[0];
     if(!type || !file) return;
     const site=state.site;
     try{
-      const data=await picture(file,type==="qr" ? 1400 : 900,type==="qr");
+      const data=await picture(file);
       if(type==="qr"){state.card.qr=data;state.card.side="back";}
       if(type==="portrait" && site===state.site) site.portrait=data;
       page();
