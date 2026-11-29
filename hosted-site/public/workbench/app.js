@@ -174,7 +174,7 @@
         <p class="hint">请使用已获准处理的简历版本，不要上传无权披露的客户或案件材料。简历由你上传至 DeepSeek Harness 处理；不要把平台保存承诺建立在本工作台上。</p>
         ${handoff ? handoffPanel(handoff) : ""}
       </section>
-      <section class="panel import-choice"><h2>手动导入</h2><p>也可以由工作台直接读取 Word（.docx）、文字版或扫描版 PDF。</p>
+      <section class="panel import-choice"><h2>手动导入（文字识别）</h2><p>直接读取 Word（.docx）、文字版或扫描版 PDF。扫描件只做 OCR 文字提取，不会自动润色；需要 AI 归类和整理时，请使用上方 DeepSeek Harness 流程。</p>
         <label for="resume-file">选择简历</label><input type="file" id="resume-file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
         <p class="hint">工作台不设置文件大小、PDF 页数或正文长度上限。扫描件识别受当前设备可用资源影响。</p>
         <div class="actions">${ctl("读取简历","read-resume",{kind:"primary"})}</div>
@@ -211,7 +211,7 @@
       ${site.sample ? '<p class="notice">正在使用虚构律师的示例资料。可体验核对、预览和下载。</p>' : ""}
       ${site.notes.length ? `<div class="notice" role="status">${site.notes.map(note=>`<p>${esc(note)}</p>`).join("")}</div>` : ""}
       <section class="panel review-intro"><h2>核对网站内容</h2><p>逐项点选要展示的内容。电话、邮箱和微信号可以全空。</p>
-        <p class="hint">AI 整理结果仍只是候选。每项资料需律师在工作台核对并点选使用后，才会进入网站成品。</p>
+        <p class="hint">${site.handoff?.state==="consumed" ? "AI 已整理候选内容，仍需律师核对。" : "手动导入只完成文字识别与排版清理，没有调用 AI。"} 每项资料需律师在工作台核对并点选使用后，才会进入网站成品。</p>
         ${s.length ? `<details class="source-document"><summary>查看读取的简历原文</summary><pre>${esc(s.map(line=>line.label+"  "+line.text).join("\n"))}</pre></details>` : ""}
       </section>
       ${groups.map(([label,fields])=>`<section class="panel review-group"><h2>${label}</h2>${fields.map(([field,text])=>reviewField(field,text,layout)).join("")}</section>`).join("")}
@@ -380,42 +380,83 @@
       .then(blob=>picture(blob)).catch(()=>"") : active.portrait;
     active.aiMessage="已从原件提取候选资料，请逐条核对。";
     active.reviewId++;
-    inferResumeCandidates(response.sources).forEach(item=>addRow(item.field,item.value,{refs:[item.source],review:item.review}));
+    inferResumeCandidates(response.sources).forEach(item=>addRow(item.field,item.value,{refs:item.sources||[item.source],review:item.review}));
     step("review");
   }
 
   function inferResumeCandidates(sources){
-    const found=[]; const seen=new Set();
-    const aliases={"姓名":"name","律师姓名":"name","职务":"title","现任职务":"title","职位":"title","执业身份":"title","微信":"wechat","微信号":"wechat","电话":"phone","手机":"phone","联系电话":"phone","邮箱":"email","电子邮箱":"email","简介":"about","个人简介":"about","专业方向":"practice","业务领域":"practice","专业领域":"practice","执业经历":"experience","工作经历":"experience","教育背景":"education","教育经历":"education","代表案例":"case","典型案例":"case","代理案例":"case","代理案件":"case","诉讼案例":"case","仲裁案例":"case","项目经验":"case","项目业绩":"case","代表项目":"case","业绩案例":"case","精选案例":"case","重大案例":"case","法律服务案例":"case","顾问案例":"case","代理业绩":"case","主要客户":"client","代表客户":"client","服务客户":"client","代理公司":"client","服务企业":"client","代表企业":"client","行业客户":"client","服务单位":"client","顾问单位":"client","客户单位":"client","部分客户":"client","顾问企业":"client","客户及项目":"client","代表业绩":"achievement","代表成果":"achievement","荣誉":"achievement","奖项":"achievement"};
+    const found=[];const seen=new Set();const groups=new Map();
+    const aliases={"姓名":"name","律师姓名":"name","职务":"title","现任职务":"title","职位":"title","执业身份":"title","微信":"wechat","微信号":"wechat","电话":"phone","手机":"phone","联系电话":"phone","邮箱":"email","电子邮箱":"email","简介":"about","个人简介":"about","专业简介":"about","个人介绍":"about","专业方向":"practice","业务领域":"practice","专业领域":"practice","执业经历":"experience","工作经历":"experience","教育背景":"education","教育经历":"education","代表案例":"case","典型案例":"case","代理案例":"case","代理案件":"case","诉讼案例":"case","仲裁案例":"case","诉讼和仲裁典型案件":"case","项目经验":"case","项目业绩":"case","代表项目":"case","业绩案例":"case","精选案例":"case","重大案例":"case","法律服务案例":"case","顾问案例":"case","代理业绩":"case","主要客户":"client","主要客户及代理公司":"client","代表客户":"client","服务客户":"client","代理公司":"client","服务企业":"client","代表企业":"client","行业客户":"client","服务单位":"client","顾问单位":"client","客户单位":"client","部分客户":"client","顾问企业":"client","客户及项目":"client","代表业绩":"achievement","代表成果":"achievement","荣誉":"achievement","奖项":"achievement"};
     const headingAliases=Object.keys(aliases).filter(label=>["about","practice","experience","education","case","client","achievement"].includes(aliases[label])).sort((a,b)=>b.length-a.length);
-    const headingKey=value=>String(value||"").replace(/[\s:：/｜|—-]/g,"").toLowerCase();
+    const compact=value=>String(value||"").replace(/[\s\u00a0]+/g,"");
+    const headingKey=value=>compact(value).replace(/[：:/｜|—–-]/g,"").replace(/^(?:第)?[一二三四五六七八九十百\d]+(?:部分)?[、.．,，:：)）]?/,"").replace(/^[（(]?[一二三四五六七八九十\d]+[)）]?/,"").toLowerCase();
     const byHeading=new Map(headingAliases.map(label=>[headingKey(label),aliases[label]]));
-    const add=(field,value,source,review="source")=>{value=String(value||"").replace(/^[•●·▪◆\s-]+/,"").trim();const key=field+"|"+value;if(value&&!seen.has(key)){seen.add(key);found.push({field,value,source,review});}};
-    let section="";
+    const cleanText=source=>{
+      let value=String(source.text||"").trim();
+      if(source.method==="ocr")value=value
+        .replace(/([\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g,"$1")
+        .replace(/([\u3400-\u9fff])\s+([，。；：、！？）》】])/g,"$1$2")
+        .replace(/([（《【])\s+([\u3400-\u9fff])/g,"$1$2");
+      return value.replace(/^[•●·▪◆\s-]+/,"").trim();
+    };
+    const add=(field,value,sourceIndexes,review="source")=>{
+      value=String(value||"").replace(/\s+/g," ").trim();
+      const key=field+"|"+value.replace(/\s/g,"");
+      if(value&&!seen.has(key)){seen.add(key);const refs=Array.isArray(sourceIndexes)?[...new Set(sourceIndexes)]:[sourceIndexes];found.push({field,value,source:refs[0],sources:refs,review});}
+    };
+    const addGroup=(field,subgroup,value,index,review)=>{
+      const key=`${field}|${subgroup||""}`;const entry=groups.get(key)||{field,subgroup:subgroup||"",items:[],sources:[],review};
+      let item=String(value||"").trim();if(!item)return;
+      const numbered=/^\d{1,3}\s*[.、．,，)]?\s*/.test(item);
+      item=item.replace(/^\d{1,3}\s*[.、．,，)]?\s*/,"");
+      if(numbered||!entry.items.length)entry.items.push(item);else entry.items[entry.items.length-1]+=item;
+      entry.sources.push(index);if(review==="ocr")entry.review="ocr";groups.set(key,entry);
+    };
+    let section="";let subgroup="";
+    const basicAliases=Object.keys(aliases).filter(label=>["name","title","phone","email","wechat"].includes(aliases[label])).sort((a,b)=>b.length-a.length);
     for(let i=0;i<sources.length;i++){
-      const text=String(sources[i].text||"").trim();
-      const review=sources[i].method==="ocr"?"ocr":"source";
-      let exact=byHeading.get(headingKey(text));
-      if(!exact && text.length<=40 && /[|｜/]/.test(text)){
-        const clientHeading=headingAliases.find(label=>aliases[label]==="client"&&headingKey(text).includes(headingKey(label)));
-        const caseHeading=headingAliases.find(label=>aliases[label]==="case"&&headingKey(text).includes(headingKey(label)));
-        exact=clientHeading ? "client" : caseHeading ? "case" : "";
+      const source=sources[i];const text=cleanText(source);if(!text)continue;const review=source.method==="ocr"?"ocr":"source";
+      const key=headingKey(text);let exact=byHeading.get(key);
+      if(!exact&&text.length<=70){const match=headingAliases.find(label=>key.endsWith(headingKey(label)));if(match)exact=aliases[match];}
+      if(exact){section=exact;subgroup="";continue;}
+      const normalized=compact(text);
+      const parenthesized=/^[（(][一二三四五六七八九十\d]+[)）]/.test(normalized);
+      const subheading=normalized.replace(/^(?:第)?[一二三四五六七八九十百\d]+[、.．,，:：)]/,"").replace(/^[（(]?[一二三四五六七八九十\d]+[)）]/,"");
+      if(["client","case","achievement"].includes(section)&&subheading.length<=32&&(parenthesized||/类$/.test(subheading))&&!/[。；;！？]/.test(text)){
+        subgroup=subheading;continue;
       }
-      if(exact){section=exact;continue;}
       const inlineHeading=headingAliases.find(label=>text.startsWith(label+"：")||text.startsWith(label+":"));
-      let body=text;
-      if(inlineHeading){section=aliases[inlineHeading];body=text.slice(inlineHeading.length+1).trim();}
+      let body=text;if(inlineHeading){section=aliases[inlineHeading];subgroup="";body=text.slice(inlineHeading.length+1).trim();}
       if(!body)continue;
-      const contactLabels=Object.keys(aliases).filter(label=>["name","title","phone","email","wechat"].includes(aliases[label])).join("|");
-      const labeled=new RegExp(`(?:^|[\\s，,；;])(${contactLabels})\\s*[:：]\\s*([^，,；;]{1,160})`,"g");
+      if(i<18){
+        const nameMatch=normalized.match(/^([\u3400-\u9fff]{2,4})(?:律师(?:个人)?简历)?$/);
+        if(nameMatch&&!/^(个人简历|律师简历|基本信息|大成律师)$/.test(nameMatch[1]))add("name",nameMatch[1],i,review);
+        const firmRole=normalized.match(/律师事务所([^。；;，,]{2,60})/);
+        if(firmRole&&/(合伙人|主任|负责人|顾问|律师)/.test(firmRole[1]))add("title",firmRole[1].replace(/[、，,]+$/,""),i,review);
+      }
+      const labeled=new RegExp(`(?:^|[\\s，,；;])(${basicAliases.join("|")})\\s*[:：]\\s*([^，,；;]{1,160})`,"g");
       for(const match of body.matchAll(labeled))add(aliases[match[1]],match[2],i,review);
       if(!/身份证|案号|客户|委托人|案件/.test(body)){
-        const email=body.match(/[\w.+-]+@[\w.-]+\.[\w-]+/);
-        if(email)add("email",email[0],i,review);
-        const phone=body.match(/(?<![\w\d])(?:\+?86[ -]?)?(?:1[3-9]\d(?:[ -]?\d){8}|(?:\(?0\d{2,3}\)?[ -]?)\d{7,8})(?!\d)/);
-        if(phone)add("phone",phone[0],i,review);
+        const email=body.match(/[\w.+-]+@[\w.-]+\.[\w-]+/);if(email)add("email",email[0],i,review);
+        const phone=body.match(/(?<![\w\d])(?:\+?86[ -]?)?(?:1[3-9]\d(?:[ -]?\d){8}|(?:\(?0\d{2,3}\)?[ -]?)\d{7,8})(?!\d)/);if(phone)add("phone",phone[0],i,review);
       }
-      if(section && !["name","title","phone","email","wechat"].includes(section))add(section,body,i,review);
+      if(["case","client","achievement"].includes(section)){
+        if(section==="client"&&!subgroup)subgroup="主要客户";
+        addGroup(section,subgroup,body,i,review);
+      }else if(["about","practice","experience","education"].includes(section)){
+        addGroup(section,"",body,i,review);
+      }
+    }
+    for(const entry of groups.values()){
+      const values=entry.items.filter(Boolean);if(!values.length)continue;
+      const prefix=entry.subgroup?`${entry.subgroup}：`:"";
+      const separator=entry.field==="experience"||entry.field==="education"?"；":"；";
+      const combined=prefix+values.join(separator);
+      if(["case","client","achievement"].includes(entry.field)&&combined.length>2100){
+        let chunk=prefix;let refs=[];
+        for(const value of values){const part=(chunk===prefix?"":"；")+value;if(chunk.length+part.length>2100&&chunk!==prefix){add(entry.field,chunk,refs,entry.review);chunk=prefix;refs=[];}chunk+=part;refs.push(...entry.sources);}
+        if(chunk!==prefix)add(entry.field,chunk,refs,entry.review);
+      }else add(entry.field,combined,entry.sources,entry.review);
     }
     return found;
   }
@@ -524,7 +565,7 @@
     "copy-handoff-code":()=>copyText(state.site.handoff?.code||""),
     "copy-handoff-prompt":()=>{
       const h=state.site.handoff;
-      const prompt=`请按“大成律师简历整理” Skill 流程读取我本次上传的 Word/PDF 简历。\n\n工作台传输码：${h?.code||""}\n\n请整理律师个人网站资料，提取姓名、职务、联系方式、个人简介、专业方向、执业经历、教育背景、典型案例、服务客户/代理公司和成果；案例及客户信息单独列项并标记披露权限待核；按“${h?.themeName||"柔紫编排"}”模板调整篇幅，保留每项原文依据，指出不确定和可能涉及客户/案件披露的内容，不要编造事实。先逐项展示候选和来源让我核对；只有我明确确认后才调用 MCP 工具 submit_confirmed_profile 送回工作台。不要自动确认或直接生成成品。`;
+      const prompt=`请按“大成律师简历整理” Skill 流程读取我本次上传的 Word/PDF 简历。\n\n工作台传输码：${h?.code||""}\n\n请整理律师个人网站资料，提取姓名、职务、联系方式、个人简介、专业方向、执业经历、教育背景、典型案例、服务客户/代理公司和成果。扫描件 OCR 可能在汉字间插入空格、把自然段拆成多行：请先校正汉字间空格和断行，再依据原文标题、子标题及语义归并成自然段。客户名单按原文的行业/公司类别分组，同类客户合并为一个候选段落，保留顺序；一个案件的跨行描述合并为一项，不要拆成多个碎片。客户与案例分开列项，默认不公开；保留原文依据，指出不确定、过长或可能涉及披露权限的内容，不要编造事实。按“${h?.themeName||"柔紫编排"}”模板调整篇幅。先展示整理后的自然段和来源供我核对；只有我明确确认后才调用 MCP 工具 submit_confirmed_profile 送回工作台。不要自动确认或直接生成成品。`;
       return copyText(prompt);
     },
     "reset-handoff":()=>{state.site.handoff=null;page();},
