@@ -70,8 +70,6 @@ def read_pdf(data: bytes) -> list[Line]:
 
     lines: list[Line] = []
     with fitz.open(stream=data, filetype="pdf") as doc:
-        if len(doc) > 30:
-            raise ValueError("文件超过 30 页，请先精简后上传")
         for page_no, page in enumerate(doc, 1):
             for line_no, raw in enumerate(page.get_text("text").splitlines(), 1):
                 value = _clean(raw)
