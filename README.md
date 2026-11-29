@@ -18,7 +18,7 @@
 
 当前工作台入口：<https://dacheng-profile-workbench.blush-whale-9999.chatgpt.site>
 
-律师直接打开后可制作名片和网站。使用 AI 整理时，需要维护者先按下文配置 Harness Skill/MCP；不需要也不应填写 AI API Key。
+律师直接打开后可制作名片和网站。使用 AI 整理时，每位律师需要在自己使用的 DeepSeek Harness 中配置本项目的 Skill/MCP；不需要也不应填写工作台维护者的 AI API Key。
 
 ## DeepSeek Harness 配置
 
@@ -34,7 +34,7 @@
 2. 将 `agent.cordis.yml` 的 MCP 条目合并进该 preset 配置，不要覆盖已有配置。
 3. 将 `SKILL.md` 放到 Harness 可发现的 Skill 目录，例如 `~/.dsh/skills/dacheng-profile-assistant/SKILL.md`。
 4. 保存配置，新建会话并选择这个 preset；确认 `submit_confirmed_profile` MCP 工具已连接。
-5. 律师在工作台创建 15 分钟有效的一次性传输码，在 Harness 上传 DOCX/PDF 并粘贴工作台生成的完整指令。
+5. 律师在托管工作台创建 15 分钟有效的一次性传输码，在 Harness 上传 DOCX/PDF 并粘贴工作台生成的完整指令。工作台自动显示 Harness 回填的候选，律师再逐项核对。
 
 Harness 配置入口会随版本变化；请以对应 Harness 版本对 preset 和 MCP/Skill 的说明为准。工作台不会代替律师打开 Harness。
 
@@ -73,6 +73,8 @@ python server.py
 ```
 
 默认打开 <http://127.0.0.1:8788>。若需要使用本地服务对外发布律师网页，应将 `DACHENG_PUBLIC_BASE` 设置为可公开访问的 HTTPS origin；本地开发留空时会使用当前访问地址。服务器数据目录可通过 `DACHENG_DATA` 指定。
+
+在 macOS 上完成上述依赖安装后，也可以双击 `启动统一工作台.command`；启动器会优先使用项目的 `.venv`。本地浏览器解析不需要 Harness。DeepSeek Harness 运行在远端，不能访问律师电脑上的 `localhost`，所以要使用 AI 自动回填请打开上方已部署的 HTTPS 工作台，或先将本机工作台部署到公网 HTTPS 地址并修改 `agent.cordis.yml`。
 
 Docker Compose：先复制 `.env.example` 为 `.env`，再运行：
 
