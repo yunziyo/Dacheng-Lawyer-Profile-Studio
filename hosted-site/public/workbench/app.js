@@ -399,7 +399,8 @@
         .replace(/([（《【(])\s+/g,"$1")
         .replace(/\s+([）》】)])/g,"$1")
         .replace(/([\u3400-\u9fff])\s*,\s*(?=[\u3400-\u9fff])/g,"$1，")
-        .replace(/\s+([，。；：、！？])/g,"$1");
+        .replace(/\s+([，。；：、！？])/g,"$1")
+        .replace(/([，。；：、！？])\s+/g,"$1");
       return value.replace(/^[•●·▪◆\s-]+/,"").trim();
     };
     const add=(field,value,sourceIndexes,review="source")=>{
@@ -412,8 +413,9 @@
       let item=String(value||"").trim();if(!item)return;
       const listField=["case","client","achievement"].includes(field);
       const numbered=listField&&/^\d{1,3}\s*[.、．,，)]?\s*/.test(item);
+      const newExperience=field==="experience"&&/^(?:19|20)\d{2}\s*年/.test(item);
       if(listField)item=item.replace(/^\d{1,3}\s*[.、．,，)]?\s*/,"");
-      if(numbered||!entry.items.length)entry.items.push(item);else entry.items[entry.items.length-1]+=item;
+      if(numbered||newExperience||!entry.items.length)entry.items.push(item);else entry.items[entry.items.length-1]+=item;
       entry.sources.push(index);if(review==="ocr")entry.review="ocr";groups.set(key,entry);
     };
     let section="";let subgroup="";
@@ -426,7 +428,7 @@
       const normalized=compact(text);
       const parenthesized=/^[（(][一二三四五六七八九十\d]+[)）]/.test(normalized);
       const subheading=normalized.replace(/^(?:第)?[一二三四五六七八九十百\d]+[、.．,，:：)]/,"").replace(/^[（(]?[一二三四五六七八九十\d]+[)）]/,"");
-      const numberedHeading=/^[一二三四五六七八九十百\d]+[、.．]\s*[^。；;！？]{2,32}$/.test(text);
+      const numberedHeading=/^[一二三四五六七八九十百\d]+[、.．]\s*(?:非诉项目|诉讼项目|仲裁项目|典型案例|代表案例|精选案例|上市公司|金融客户|非诉业务|诉讼业务)$/.test(text);
       if(["client","case","achievement"].includes(section)&&subheading.length<=32&&(parenthesized||/类$/.test(subheading)||numberedHeading)&&!/[。；;！？]/.test(text)){
         subgroup=subheading;continue;
       }
