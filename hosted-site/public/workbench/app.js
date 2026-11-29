@@ -396,7 +396,10 @@
       if(source.method==="ocr")value=value
         .replace(/([\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g,"$1")
         .replace(/([\u3400-\u9fff])\s+([，。；：、！？）》】])/g,"$1$2")
-        .replace(/([（《【])\s+([\u3400-\u9fff])/g,"$1$2");
+        .replace(/([（《【(])\s+/g,"$1")
+        .replace(/\s+([）》】)])/g,"$1")
+        .replace(/([\u3400-\u9fff])\s*,\s*(?=[\u3400-\u9fff])/g,"$1，")
+        .replace(/\s+([，。；：、！？])/g,"$1");
       return value.replace(/^[•●·▪◆\s-]+/,"").trim();
     };
     const add=(field,value,sourceIndexes,review="source")=>{
@@ -407,8 +410,9 @@
     const addGroup=(field,subgroup,value,index,review)=>{
       const key=`${field}|${subgroup||""}`;const entry=groups.get(key)||{field,subgroup:subgroup||"",items:[],sources:[],review};
       let item=String(value||"").trim();if(!item)return;
-      const numbered=/^\d{1,3}\s*[.、．,，)]?\s*/.test(item);
-      item=item.replace(/^\d{1,3}\s*[.、．,，)]?\s*/,"");
+      const listField=["case","client","achievement"].includes(field);
+      const numbered=listField&&/^\d{1,3}\s*[.、．,，)]?\s*/.test(item);
+      if(listField)item=item.replace(/^\d{1,3}\s*[.、．,，)]?\s*/,"");
       if(numbered||!entry.items.length)entry.items.push(item);else entry.items[entry.items.length-1]+=item;
       entry.sources.push(index);if(review==="ocr")entry.review="ocr";groups.set(key,entry);
     };
@@ -422,7 +426,8 @@
       const normalized=compact(text);
       const parenthesized=/^[（(][一二三四五六七八九十\d]+[)）]/.test(normalized);
       const subheading=normalized.replace(/^(?:第)?[一二三四五六七八九十百\d]+[、.．,，:：)]/,"").replace(/^[（(]?[一二三四五六七八九十\d]+[)）]/,"");
-      if(["client","case","achievement"].includes(section)&&subheading.length<=32&&(parenthesized||/类$/.test(subheading))&&!/[。；;！？]/.test(text)){
+      const numberedHeading=/^[一二三四五六七八九十百\d]+[、.．]\s*[^。；;！？]{2,32}$/.test(text);
+      if(["client","case","achievement"].includes(section)&&subheading.length<=32&&(parenthesized||/类$/.test(subheading)||numberedHeading)&&!/[。；;！？]/.test(text)){
         subgroup=subheading;continue;
       }
       const inlineHeading=headingAliases.find(label=>text.startsWith(label+"：")||text.startsWith(label+":"));
@@ -451,7 +456,11 @@
       const values=entry.items.filter(Boolean);if(!values.length)continue;
       const prefix=entry.subgroup?`${entry.subgroup}：`:"";
       const separator=entry.field==="experience"||entry.field==="education"?"；":"；";
-      const combined=prefix+values.join(separator);
+      let combined=prefix+values.join(separator);
+      if(entry.field==="about"){
+        const sentences=combined.split(/(?<=[。！？])/).map(value=>value.trim()).filter(Boolean);
+        if(sentences.length>=4){const paragraphs=[];for(let i=0;i<sentences.length;i+=2)paragraphs.push(sentences.slice(i,i+2).join(""));combined=paragraphs.join("\n\n");}
+      }
       if(["case","client","achievement"].includes(entry.field)&&combined.length>2100){
         let chunk=prefix;let refs=[];
         for(const value of values){const part=(chunk===prefix?"":"；")+value;if(chunk.length+part.length>2100&&chunk!==prefix){add(entry.field,chunk,refs,entry.review);chunk=prefix;refs=[];}chunk+=part;refs.push(...entry.sources);}
