@@ -21,7 +21,7 @@ window.SiteRenderer = (() => {
   const resultCopy = value => {
     const text = String(value ?? '').trim();
     const match = text.match(/^([^：:。；;\n]{2,32})[：:]\s*([\s\S]+)$/);
-    const title = match?.[1]?.trim();
+    const title = match?.[1]?.trim().replace(/^\d{1,2}(?:[.、．]\s*|\s+)/,'').trim();
     const body = match?.[2]?.trim() || text;
     return `<div class="result-copy">${title ? `<h4 class="result-title">${esc(title)}</h4>` : ''}<p>${paragraphs(body)}</p></div>`;
   };
