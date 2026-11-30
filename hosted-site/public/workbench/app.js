@@ -39,6 +39,7 @@
   const manageToken = () => state.manage?.token || "";
   const accepted = () => state.site.rows.filter(row => row.accepted && row.value.trim());
   const addRow = (field, value, extra = {}) => {
+    if(field === "case") value=String(value||"").replace(/([；;])\s*(?=\S)/g,"$1\n");
     const row = {id:++nextId,field,value,refs:[],accepted:false,omitted:false,...extra};
     state.site.rows.push(row);
     return row;
