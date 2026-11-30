@@ -95,6 +95,35 @@
     } finally { URL.revokeObjectURL(url); }
   }
 
+  async function qrPicture(file){
+    if(!["image/png","image/jpeg","image/webp"].includes(file.type) || file.size > 20*1024**2) throw new Error("请选择 20 MB 以内的 PNG、JPG 或 WebP 二维码图片。");
+    if(typeof window.jsQR !== "function") throw new Error("二维码识别组件暂不可用，请刷新页面后重试。");
+    const url=URL.createObjectURL(file);
+    try{
+      const image=new Image();image.src=url;await image.decode();
+      const width=image.naturalWidth,height=image.naturalHeight;
+      if(!width||!height||width*height>20_000_000) throw new Error("图片像素过大，暂时无法处理，请选择较小尺寸的二维码图片。");
+      const scale=Math.min(1,1800/Math.max(width,height));
+      const scan=document.createElement("canvas");scan.width=Math.max(1,Math.round(width*scale));scan.height=Math.max(1,Math.round(height*scale));
+      const scanContext=scan.getContext("2d",{willReadFrequently:true});scanContext.drawImage(image,0,0,scan.width,scan.height);
+      const pixels=scanContext.getImageData(0,0,scan.width,scan.height);
+      const detected=window.jsQR(pixels.data,scan.width,scan.height,{inversionAttempts:"attemptBoth"});
+      if(!detected?.location) throw new Error("没有识别到二维码。请上传二维码完整、清晰的图片，避免反光、遮挡或模糊。");
+      const points=[detected.location.topLeftCorner,detected.location.topRightCorner,detected.location.bottomLeftCorner,detected.location.bottomRightCorner];
+      const xs=points.map(point=>point.x/scale),ys=points.map(point=>point.y/scale);
+      const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+      const side=Math.max(right-left,bottom-top)*1.3;
+      if(!Number.isFinite(side)||side<12) throw new Error("二维码区域太小或无法识别，请上传更清晰的图片。");
+      const centerX=(left+right)/2,centerY=(top+bottom)/2,desiredX=centerX-side/2,desiredY=centerY-side/2;
+      const sourceX=Math.max(0,desiredX),sourceY=Math.max(0,desiredY),sourceRight=Math.min(width,desiredX+side),sourceBottom=Math.min(height,desiredY+side);
+      const sourceWidth=sourceRight-sourceX,sourceHeight=sourceBottom-sourceY;
+      const output=document.createElement("canvas");output.width=1024;output.height=1024;
+      const outputContext=output.getContext("2d");outputContext.fillStyle="#fff";outputContext.fillRect(0,0,1024,1024);
+      outputContext.drawImage(image,sourceX,sourceY,sourceWidth,sourceHeight,(sourceX-desiredX)/side*1024,(sourceY-desiredY)/side*1024,sourceWidth/side*1024,sourceHeight/side*1024);
+      return output.toDataURL("image/png");
+    }finally{URL.revokeObjectURL(url);}
+  }
+
   function home(){
     main.innerHTML = `${heading("个人宣传工作台","为北京大成（深圳）律师制作电子名片和个人网站。")}
       <div class="home-grid">
@@ -131,7 +160,7 @@
         <section class="panel card-info"><div class="section-head"><h2>填写名片资料</h2>${ctl("带入本次网站资料","copy-to-card",{disabled:!state.site.rows.some(row=>row.accepted && ["name","title","phone","email","practice"].includes(row.field))})}</div>
           <div class="form-grid">${fields}</div>
           <div class="line-space"><label for="qr-upload">微信二维码（可选）</label>
-          <input type="file" id="qr-upload" data-image="qr" accept="image/png,image/jpeg,image/webp"><p class="hint">上传个人微信二维码，会放在名片背面。</p>
+          <input type="file" id="qr-upload" data-image="qr" accept="image/png,image/jpeg,image/webp"><p class="hint">上传个人微信二维码，会自动识别并裁出二维码主体，放在名片背面。</p>
           ${card.qr ? ctl("移除微信二维码","clear-qr") : ""}</div>
         </section>
       </div>`;
@@ -704,10 +733,11 @@
     if(!type || !file) return;
     const site=state.site;
     try{
-      const data=await picture(file);
+      const data=type==="qr" ? await qrPicture(file) : await picture(file);
       if(type==="qr"){state.card.qr=data;state.card.side="back";}
       if(type==="portrait" && site===state.site) site.portrait=data;
       page();
+      if(type==="qr") notify("已识别二维码并自动裁切，已放到名片背面。");
     } catch(error){notify(error.message,true);}
   });
 

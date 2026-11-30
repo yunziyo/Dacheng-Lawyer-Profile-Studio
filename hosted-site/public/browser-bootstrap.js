@@ -16,6 +16,7 @@ try {
   await loadScript("/site-renderer.js");
   await loadScript("/card-logo.js");
   await loadScript("/card-engine.js");
+  await loadScript("/jsQR.js");
   await loadScript("/workbench/app.js");
 } catch (error) {
   const main = document.querySelector("#content");
