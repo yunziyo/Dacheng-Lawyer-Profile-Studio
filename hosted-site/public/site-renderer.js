@@ -18,6 +18,13 @@ window.SiteRenderer = (() => {
   const grouped = (items, category) => items.filter(x => x.category === category).map(x => x.value);
   const seq = n => String(n).padStart(2,'0');
   const empty = label => `<p class="empty">${label}待本人确认后展示。</p>`;
+  const resultCopy = value => {
+    const text = String(value ?? '').trim();
+    const match = text.match(/^([^：:。；;\n]{2,32})[：:]\s*([\s\S]+)$/);
+    const title = match?.[1]?.trim();
+    const body = match?.[2]?.trim() || text;
+    return `<div class="result-copy">${title ? `<h4 class="result-title">${esc(title)}</h4>` : ''}<p>${paragraphs(body)}</p></div>`;
+  };
   const heading = (number, english, title, note) => `<div class="section-label">${number} / ${english}</div><div class="section-heading"><h2>${title}</h2><p>${note}</p></div>`;
   const records = model => [...model.experience.map(x => ['执业经历',x]), ...model.education.map(x => ['教育背景',x])];
   function geometry(theme) {
@@ -89,10 +96,10 @@ window.SiteRenderer = (() => {
     if (!values.length) return '';
     else if (theme === 'editorial') content = `<div class="editorial-practice">${values.map((v,i)=>`<article class="editorial-practice-row reveal"><b>${seq(i+1)}</b><h3>${paragraphs(v)}</h3><span>↗</span></article>`).join('')}</div>`;
     else if (theme === 'deep') content = `<div class="deep-practice">${values.map((v,i)=>`<article class="deep-service reveal"><small>EXPERTISE / ${seq(i+1)}</small><h3>${paragraphs(v)}</h3><span aria-hidden="true">↗</span></article>`).join('')}</div>`;
-    else if (theme === 'archive') content = `<div class="archive-practice">${values.map((v,i)=>`<article class="archive-service reveal"><b>${seq(i+1)}</b><p>${paragraphs(v)}</p><span>业务方向</span></article>`).join('')}</div>`;
+    else if (theme === 'archive') content = `<div class="archive-practice">${values.map((v,i)=>`<article class="archive-service reveal"><b>${seq(i+1)}</b><h3>${paragraphs(v)}</h3><span>业务方向</span></article>`).join('')}</div>`;
     else if (theme === 'orbit') content = `<div class="orbit-practice">${values.map((v,i)=>`<article class="orbit-service reveal"><small>${seq(i+1)}</small><h3>${paragraphs(v)}</h3></article>`).join('')}</div>`;
     else if (theme === 'grid') content = `<div class="grid-practice">${values.map((v,i)=>`<article class="grid-service reveal"><small>FIELD ${seq(i+1)}</small><h3>${paragraphs(v)}</h3><span>↗</span></article>`).join('')}</div>`;
-    else content = `<div class="quiet-practice">${values.map((v,i)=>`<article class="quiet-service reveal"><small>${seq(i+1)}</small><p>${paragraphs(v)}</p></article>`).join('')}</div>`;
+    else content = `<div class="quiet-practice">${values.map((v,i)=>`<article class="quiet-service reveal"><small>${seq(i+1)}</small><h3>${paragraphs(v)}</h3></article>`).join('')}</div>`;
     return `<div class="work-block practice-section"><h3 class="work-subtitle">主要专业方向</h3>${content}</div>`;
   }
 
@@ -100,12 +107,12 @@ window.SiteRenderer = (() => {
     if (!m.achievements.length) return '';
     const values = m.achievements;
     let content;
-    if (theme === 'editorial') content = `<div class="editorial-results">${values.map((v,i)=>`<article class="editorial-result reveal"><span>SELECTED WORK / ${seq(i+1)}</span><p>${paragraphs(v)}</p></article>`).join('')}</div>`;
-    else if (theme === 'deep') content = `<div class="deep-results">${values.map((v,i)=>`<article class="deep-result reveal"><b>${seq(i+1)}</b><p>${paragraphs(v)}</p></article>`).join('')}</div>`;
-    else if (theme === 'archive') content = `<div class="archive-results">${values.map((v,i)=>`<article class="archive-result reveal"><b>NO. ${seq(i+1)}</b><p>${paragraphs(v)}</p></article>`).join('')}</div>`;
-    else if (theme === 'orbit') content = `<div class="orbit-results">${values.map((v,i)=>`<article class="orbit-result reveal"><b>${seq(i+1)}</b><p>${paragraphs(v)}</p></article>`).join('')}</div>`;
-    else if (theme === 'grid') content = `<div class="grid-results">${values.map((v,i)=>`<article class="grid-result reveal"><small>WORK ${seq(i+1)}</small><p>${paragraphs(v)}</p></article>`).join('')}</div>`;
-    else content = `<div class="quiet-results">${values.map((v,i)=>`<article class="quiet-result reveal"><small>${seq(i+1)}</small><p>${paragraphs(v)}</p></article>`).join('')}</div>`;
+    if (theme === 'editorial') content = `<div class="editorial-results">${values.map((v,i)=>`<article class="editorial-result reveal"><span>SELECTED WORK / ${seq(i+1)}</span>${resultCopy(v)}</article>`).join('')}</div>`;
+    else if (theme === 'deep') content = `<div class="deep-results">${values.map((v,i)=>`<article class="deep-result reveal"><b>${seq(i+1)}</b>${resultCopy(v)}</article>`).join('')}</div>`;
+    else if (theme === 'archive') content = `<div class="archive-results">${values.map((v,i)=>`<article class="archive-result reveal"><b>NO. ${seq(i+1)}</b>${resultCopy(v)}</article>`).join('')}</div>`;
+    else if (theme === 'orbit') content = `<div class="orbit-results">${values.map((v,i)=>`<article class="orbit-result reveal"><b>${seq(i+1)}</b>${resultCopy(v)}</article>`).join('')}</div>`;
+    else if (theme === 'grid') content = `<div class="grid-results">${values.map((v,i)=>`<article class="grid-result reveal"><small>WORK ${seq(i+1)}</small>${resultCopy(v)}</article>`).join('')}</div>`;
+    else content = `<div class="quiet-results">${values.map((v,i)=>`<article class="quiet-result reveal"><small>${seq(i+1)}</small>${resultCopy(v)}</article>`).join('')}</div>`;
     return `<div class="work-block results-section"><h3 class="work-subtitle">案例、客户与成果</h3>${content}</div>`;
   }
 
@@ -169,6 +176,10 @@ window.SiteRenderer = (() => {
       @media(max-width:480px){.hero-actions{flex-wrap:wrap}.hero-summary{font-size:15px}.editorial-quote{font-size:25px}.archive-entry{gap:13px}.orbit-service{width:180px;height:180px}.quiet-service,.quiet-result,.deep-service,.grid-service{min-height:0}.section-heading h2{font-size:37px}}
       .hero-focus{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.hero-focus span{font-size:12px;line-height:1.5;padding:7px 11px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}.hero-contact{display:flex;flex-wrap:wrap;gap:10px;margin-top:27px;scroll-margin-top:120px}.hero-contact a,.hero-contact>span{min-width:150px;padding:11px 14px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;overflow-wrap:anywhere;font-size:13px}.hero-contact a:hover{text-decoration:underline;text-underline-offset:4px}.hero-contact small{display:block;margin-bottom:5px;color:var(--purple);font-size:11px;font-weight:700}body[data-theme=deep] .hero-contact small{color:var(--accent)}.work-block{padding:34px 0 14px}.work-block+.work-block{margin-top:34px;border-top:1px solid var(--line)}.work-subtitle{font:400 clamp(23px,2.8vw,33px)/1.35 var(--serif);margin:0 0 24px}.work-section .practice-section{background:transparent}.work-section .results-section{background:transparent}@media(max-width:800px){.hero-contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.hero-contact a,.hero-contact>span{min-width:0}.work-block{padding-top:22px}}@media(max-width:480px){.hero-contact{grid-template-columns:1fr}.hero-focus span{font-size:11px}}
       .hero-copy h1{overflow-wrap:anywhere}.hero-summary,.work-block,.section p,.section h3{overflow-wrap:anywhere}.orbit-service{height:auto;min-width:0;aspect-ratio:1}
+      .quiet-service h3,.archive-service h3{font:600 clamp(20px,2.15vw,27px)/1.5 var(--serif);margin:25px 0 0;color:var(--ink)}.archive-service h3{font-size:21px;margin:0}.quiet-service small{display:block}
+      .result-copy{margin-top:26px}.result-title{font:650 clamp(18px,2vw,25px)/1.5 var(--serif);color:var(--purple);margin:0 0 12px;max-width:36ch}.result-copy p{font-size:inherit;line-height:1.8;margin:0;white-space:normal}.editorial-result .result-copy{margin-top:36px}.editorial-result .result-title{font-size:clamp(22px,2.4vw,31px)}.editorial-result .result-copy p{font:400 clamp(16px,1.45vw,20px)/1.75 sans-serif}.editorial-result:first-child .result-title{font-size:clamp(25px,3vw,39px)}.editorial-result:first-child .result-copy p{font-size:clamp(17px,1.65vw,23px)}
+      .deep-result .result-copy{margin-top:25px}.deep-result .result-title{color:#e0c4e6}.deep-result .result-copy p{font-size:16px}.archive-result .result-copy{margin:0}.archive-result .result-title{font-size:21px}.archive-result .result-copy p{font:400 17px/1.75 var(--serif)}.orbit-result .result-copy{margin-top:20px}.orbit-result .result-title{font-size:21px}.orbit-result .result-copy p{font-size:15px}.grid-result .result-copy{margin-top:24px}.grid-result .result-title{font-size:21px}.grid-result .result-copy p{font-size:16px}.quiet-result .result-copy{margin-top:22px}.quiet-result .result-title{font-size:21px}.quiet-result .result-copy p{font-size:16px}
+      @media(max-width:800px){.result-copy{margin-top:20px}.editorial-result .result-copy{margin-top:22px}.editorial-result .result-title,.editorial-result:first-child .result-title{font-size:22px}.editorial-result .result-copy p,.editorial-result:first-child .result-copy p{font-size:16px}.archive-service h3{font-size:18px}.quiet-service h3{font-size:21px}}
       ${geometryStyles}
       .hero .hero-grid.hero-no-portrait{grid-template-columns:minmax(0,1fr)}
       @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal,.motion-ready .reveal:not(.in-view){opacity:1;transform:none}}

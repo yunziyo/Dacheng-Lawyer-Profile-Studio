@@ -116,6 +116,8 @@ details>summary{cursor:pointer;color:var(--violet-dark)}
 .candidate{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:.8rem;min-width:0}
 .candidate.accepted{border-color:#bda0c6;background:#f9f2fa}
 .candidate-status{font-size:.85rem;font-weight:700;color:var(--violet-dark)}
+.ocr-edit{display:block;margin:.55rem 0 .8rem;color:var(--violet-dark);font-weight:700}
+.ocr-edit textarea{font-weight:400;line-height:1.65;white-space:pre-wrap;min-height:6.5rem}
 .candidate-value,.original{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:.35rem}
 .candidate details{margin-top:.55rem;font-size:.88rem}
 .original{color:var(--muted);padding-left:.55rem;border-left:2px solid var(--line)}

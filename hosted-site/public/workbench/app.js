@@ -255,12 +255,14 @@
     const confirm = guarded ? "展示在网站" :
       (row.review==="ai" && accepted().some(item=>item.field===row.field) && !multiple.has(row.field) ? "应用建议" : "使用这项");
     const publicCheck = guarded ? `<label class="check-line"><input type="checkbox" data-public-approval="${row.id}" ${row.publicApproved ? "checked" : ""}>我已核实内容真实，并确认已脱敏或有权公开</label>` : "";
+    const inlineOcr = row.review === "ocr";
+    const valueEditor = inlineOcr ? `<label class="ocr-edit"><span>扫描识别结果（可直接编辑）</span><textarea data-ocr-value="${row.id}" maxlength="2500" rows="${Math.max(3,Math.min(9,String(row.value||"").split("\n").length))}">${esc(row.value)}</textarea></label>` : `<p class="candidate-value">${esc(row.value)}</p>`;
     return `<article class="candidate ${row.accepted ? "accepted" : ""}" id="row-${row.id}">
       <span class="candidate-status">${status}</span>
-      ${state.site.edit?.id === row.id ? editForm(row.value,row.field,row.id) : `<p class="candidate-value">${esc(row.value)}</p>
+      ${state.site.edit?.id === row.id ? editForm(row.value,row.field,row.id) : `${valueEditor}
       ${row.reviewNote ? `<p class="hint">${esc(row.reviewNote)}</p>` : ""}
       ${over ? `<p class="hint warning">当前 ${count(row.value)} 字。可精简文字并查看预览。</p>` : ""}
-      ${publicCheck}<div class="actions">${!row.accepted ? ctl(confirm,"accept-row",{value:row.id,disabled:guarded && !row.publicApproved}) : ""}
+      ${publicCheck}<div class="actions">${!row.accepted || inlineOcr ? ctl(row.accepted ? "已使用" : confirm,"accept-row",{value:row.id,disabled:(guarded && !row.publicApproved) || row.accepted}) : ""}
         ${ctl("修改","edit-row",{value:row.id})}${ctl("暂不使用","omit-row",{value:row.id})}</div>`}
       ${originals.length ? `<details><summary>查看原文</summary>${originals.map(original=>`<p class="original"><small>${esc(original.label)}</small>${esc(original.text)}</p>`).join("")}</details>` : ""}
     </article>`;
@@ -674,6 +676,24 @@
   main.addEventListener("input",event=>{
     const key=event.target.dataset.card;
     if(key) {state.card.data[key]=event.target.value;showCard();}
+    const ocrId=event.target.dataset.ocrValue;
+    if(ocrId){
+      const row=state.site.rows.find(item=>item.id===Number(ocrId));
+      if(!row)return;
+      row.value=event.target.value;
+      row.accepted=false;
+      row.publicApproved=false;
+      const card=event.target.closest(".candidate");
+      if(card){
+        card.classList.remove("accepted");
+        const status=card.querySelector(".candidate-status");
+        if(status)status.textContent="扫描识别，请核对";
+        const approval=card.querySelector(`[data-public-approval="${ocrId}"]`);
+        if(approval)approval.checked=false;
+        const accept=card.querySelector(`[data-action="accept-row"][data-value="${ocrId}"]`);
+        if(accept){accept.textContent=["case","client","achievement"].includes(row.field)?"展示在网站":"使用这项";accept.disabled=["case","client","achievement"].includes(row.field);}
+      }
+    }
   });
 
   main.addEventListener("change",async event=>{
